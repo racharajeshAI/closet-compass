@@ -150,12 +150,22 @@ export function planTrip(wardrobe: Garment[], days: DayForecast[], _from: string
   const usedNames = new Set<string>();
   const byId = new Map(wardrobe.map(g => [g.id, g] as const));
 
+  // Track garment usage across all sessions
+  const usage = new Map<string, { days: Set<string>; sessions: number }>();
+
   const planDays: PlanDay[] = days.map(day => ({
     date: day.date,
     label: day.label,
     sessions: day.sessions.map(fs => {
       const out = recommendSession(fs, fs.session, fs.emoji, pools, rot);
-      out.itemIds.forEach(id => { const g = byId.get(id); if (g) usedNames.add(g.name); });
+      out.itemIds.forEach(id => {
+        const g = byId.get(id);
+        if (g) usedNames.add(g.name);
+        const u = usage.get(id) || { days: new Set(), sessions: 0 };
+        u.days.add(day.date);
+        u.sessions++;
+        usage.set(id, u);
+      });
       return out;
     }),
   }));
@@ -170,6 +180,28 @@ export function planTrip(wardrobe: Garment[], days: DayForecast[], _from: string
   else if (hi - lo > 18) mood += ' Cool mornings, warmer afternoons — a jacket you can shed is the move.';
   else mood += ' Conditions are fairly steady — one solid capsule covers it.';
 
-  const packingList = [...new Set(usedNames)].slice(0, 7).concat(['comfortable footwear', 'a packable rain shell']);
-  return { overview: mood, packingList, days: planDays };
+  // Build detailed pack items sorted by usage
+  const packItems: PackItem[] = [...usage.entries()]
+    .map(([id, u]) => {
+      const g = byId.get(id)!;
+      return {
+        id: g.id, name: g.name, type: g.type, category: g.category,
+        color: g.color, hex: g.hex, image: g.image, warmth: g.warmth,
+        daysUsed: u.days.size, totalSessions: u.sessions,
+      };
+    })
+    .sort((a, b) => b.totalSessions - a.totalSessions);
+
+  // Weather-based extras
+  const extras: string[] = [];
+  if (wet) extras.push('a packable rain shell');
+  if (snow) extras.push('waterproof boots', 'warm socks');
+  if (hi >= 80) extras.push('sunglasses', 'sunscreen');
+  if (lo < 40) extras.push('a warm beanie', 'gloves');
+  if (wet || snow) extras.push('an umbrella');
+  extras.push('comfortable footwear for walking');
+  if (!wet && !snow) extras.push('a light packable layer, just in case');
+
+  const packingList = [...new Set(usedNames)].slice(0, 7).concat(extras);
+  return { overview: mood, packingList, packItems, extras: [...new Set(extras)], days: planDays };
 }

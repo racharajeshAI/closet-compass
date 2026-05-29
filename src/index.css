@@ -179,6 +179,18 @@ nav{display:flex;gap:6px;margin:22px 0 6px;flex-wrap:wrap;animation:tabRowIn .5s
 @keyframes packIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .pack h4{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;font-weight:700}
 .pack .chips{display:flex;flex-wrap:wrap;gap:8px}
+.pack-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.pack-card{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;transition:.22s cubic-bezier(.2,.7,.2,1);opacity:0;transform:translateY(8px)}
+.pack-card.visible{opacity:1;transform:none}
+.pack-card:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.04);border-color:var(--sage)}
+.pack-thumb{width:56px;height:56px;border-radius:10px;background:#fff center/cover no-repeat;border:1px solid var(--line);flex:none;transition:.2s}
+.pack-card:hover .pack-thumb{border-color:var(--sage)}
+.pack-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pack-name{font-family:"Fraunces";font-weight:600;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pack-meta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-soft)}
+.pack-color{display:flex;align-items:center;gap:4px}
+.pack-warmth{text-transform:capitalize}
+.pack-usage{font-size:10.5px;color:var(--ink-soft);opacity:.7}
 .chip{font-size:12.5px;background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:999px;text-transform:capitalize;transition:.2s ease;animation:chipIn .3s cubic-bezier(.2,.7,.2,1) both}
 .chip:hover{transform:translateY(-2px);border-color:var(--sage);box-shadow:0 3px 10px rgba(0,0,0,.04)}
 @keyframes chipIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}

@@ -81,7 +81,35 @@ export default function TripPlanner({ wardrobe, destination, toast, goToCloset }
       {plan && (
         <>
           <div className="overview"><div className="ov-k">{from} → {to}</div><p>{plan.overview}</p></div>
-          {plan.packingList.length > 0 && <div className="pack"><h4>The packing list</h4><div className="chips">{plan.packingList.map((p, i) => <span className="chip" key={i} style={{ animationDelay: `${i * .06}s` }}>{p}</span>)}</div></div>}
+          {/* Smart packing list — garments with photos + weather extras */}
+          {plan.packItems.length > 0 && (
+            <div className="pack">
+              <h4>What to pack</h4>
+              <div className="pack-grid">
+                {plan.packItems.map((p, i) => (
+                  <div className="pack-card reveal-item" key={p.id} style={{ animationDelay: `${i * .06}s` }}>
+                    <div className="pack-thumb" style={{ backgroundImage: `url('${p.image}')` }} />
+                    <div className="pack-info">
+                      <span className="pack-name">{p.name}</span>
+                      <span className="pack-meta">
+                        <span className="pack-color"><span className="swatch" style={{ background: p.hex }} />{p.color}</span>
+                        <span className="pack-warmth">{p.warmth}</span>
+                      </span>
+                      <span className="pack-usage">Worn {p.totalSessions}× across {p.daysUsed} day{p.daysUsed !== 1 ? 's' : ''}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {plan.extras.length > 0 && (
+                <>
+                  <h4 style={{ marginTop: 18 }}>Don't forget</h4>
+                  <div className="chips">
+                    {plan.extras.map((e, i) => <span className="chip" key={i} style={{ animationDelay: `${i * .06}s` }}>✓ {e}</span>)}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
           {days.map(day => {
             const pd = plan.days.find(x => x.date === day.date);
             return (

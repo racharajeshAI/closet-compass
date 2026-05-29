@@ -8,5 +8,15 @@ export interface OutfitSession {
   harmony?: number; // 0–100 color coordination score
   reuse?: { id: string; name: string; count: number }[]; // items used multiple times
 }
+export interface PackItem {
+  id: string; name: string; type: string; category: string; color: string; hex: string;
+  image: string; warmth: string; daysUsed: number; totalSessions: number;
+}
 export interface PlanDay { date: string; label: string; sessions: OutfitSession[]; }
-export interface TripPlan { overview: string; packingList: string[]; days: PlanDay[]; }
+export interface TripPlan {
+  overview: string;
+  packingList: string[];
+  packItems: PackItem[];
+  extras: string[];
+  days: PlanDay[];
+}
