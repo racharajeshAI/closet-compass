@@ -17,6 +17,7 @@ export default function App() {
   const [weather, setWeather] = useState<Record<string, WeatherNow>>({});
   const [config, setConfig] = useState<DetectConfig>(loadConfig());
   const [destination, setDestination] = useState<string | null>(null);
+  const [destCoords, setDestCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [skinTone, setSkinTone] = useState<SkinTone | null>(loadSkinTone());
   const [showSkinModal, setShowSkinModal] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
@@ -55,7 +56,13 @@ export default function App() {
 
   let timer: ReturnType<typeof setTimeout>;
   function toast(m: string) { setToastMsg(m); setToastOn(true); clearTimeout(timer); timer = setTimeout(() => setToastOn(false), 2600); }
-  function pickDestination(state: string) { setDestination(state); switchTab('trip'); toast(`${state} set as destination`); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function pickDestination(name: string, lat?: number, lon?: number) {
+    setDestination(name);
+    setDestCoords(lat != null && lon != null ? { lat, lon } : null);
+    switchTab('trip');
+    toast(`${name} set as destination`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   function switchTab(next: Tab) {
     if (next === tab) return;
@@ -96,7 +103,7 @@ export default function App() {
         <main style={{ opacity: tabTransition ? 0 : 1, transform: tabTransition ? 'translateY(8px)' : 'none', transition: 'opacity .15s ease, transform .15s ease' }}>
           <div style={{ display: tab === 'closet' ? 'block' : 'none' }}><WardrobeManager wardrobe={wardrobe} setWardrobe={setWardrobe} config={config} setConfig={setConfig} toast={toast} /></div>
           <div style={{ display: tab === 'forecast' ? 'block' : 'none' }}><WeatherDashboard weather={weather} setWeather={setWeather} onPickDestination={pickDestination} /></div>
-          <div style={{ display: tab === 'trip' ? 'block' : 'none' }}><TripPlanner wardrobe={wardrobe} destination={destination} skinTone={skinTone} toast={toast} goToCloset={() => switchTab('closet')} /></div>
+          <div style={{ display: tab === 'trip' ? 'block' : 'none' }}><TripPlanner wardrobe={wardrobe} destination={destination} destCoords={destCoords} skinTone={skinTone} toast={toast} goToCloset={() => switchTab('closet')} /></div>
         </main>
         <footer>
           <span>Closet <span className="di">⟡</span> Compass — your closet, weather-matched.</span>

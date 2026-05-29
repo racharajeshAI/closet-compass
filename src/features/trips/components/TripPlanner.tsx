@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { STATES } from '../../../shared/lib/usStates';
 import { codeInfo } from '../../../shared/lib/weatherCodes';
 import { tempColor, bucketFor } from '../../../shared/lib/temperature';
@@ -13,6 +13,7 @@ import { allTrips, putTrip, deleteTrip } from '../../../shared/storage/wardrobeD
 interface Props {
   wardrobe: Garment[];
   destination: string | null;
+  destCoords?: { lat: number; lon: number } | null;
   skinTone?: SkinTone | null;
   toast: (m: string) => void;
   goToCloset: () => void;
@@ -35,7 +36,7 @@ function emptyLeg(i: number): TripLeg {
   };
 }
 
-export default function TripPlanner({ wardrobe, destination, skinTone, toast, goToCloset }: Props) {
+export default function TripPlanner({ wardrobe, destination, destCoords, skinTone, toast, goToCloset }: Props) {
   const [trips, setTrips] = useState<SavedTrip[]>([]);
   const [view, setView] = useState<View>('list');
   const [tripName, setTripName] = useState('');
@@ -44,7 +45,14 @@ export default function TripPlanner({ wardrobe, destination, skinTone, toast, go
   const [progress, setProgress] = useState('');
 
   useEffect(() => { allTrips().then(setTrips).catch(() => {}); }, []);
-  useEffect(() => { if (destination) { setLegs(prev => prev.map((l, i) => i === 0 ? { ...l, to: destination } : l)); setView('new'); } }, [destination]);
+  useEffect(() => {
+    if (destination) {
+      setLegs(prev => prev.map((l, i) => i === 0 ? { ...l, to: destination } : l));
+      setView('new');
+      // Cache coords for city destinations
+      if (destCoords) coordsCache.current.set(destination, destCoords);
+    }
+  }, [destination, destCoords]);
 
   function addLeg() {
     const last = legs[legs.length - 1];
@@ -67,6 +75,30 @@ export default function TripPlanner({ wardrobe, destination, skinTone, toast, go
     setLegs(legs.map(l => l.id === id ? { ...l, [field]: value } : l));
   }
 
+  // Coords cache for city lookups during build
+  const coordsCache = useRef<Map<string, { lat: number; lon: number }>>(new Map());
+
+  async function resolveCoords(to: string): Promise<{ lat: number; lon: number } | null> {
+    // Check if it's a known state capital
+    const st = STATES.find(x => x.name === to);
+    if (st) return { lat: st.lat, lon: st.lon };
+    // Check cache
+    const cached = coordsCache.current.get(to);
+    if (cached) return cached;
+    // Geocode via Open-Meteo
+    try {
+      const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(to)}&count=1&language=en&format=json`);
+      const data = await res.json();
+      const r = data.results?.[0];
+      if (r) {
+        const coords = { lat: r.latitude, lon: r.longitude };
+        coordsCache.current.set(to, coords);
+        return coords;
+      }
+    } catch { /* ignore */ }
+    return null;
+  }
+
   async function buildTrip() {
     if (!wardrobe.length) { toast('Add a few garments first ⟡'); goToCloset(); return; }
     setBuilding(true);
@@ -74,9 +106,9 @@ export default function TripPlanner({ wardrobe, destination, skinTone, toast, go
 
     for (let i = 0; i < legs.length; i++) {
       const leg = legs[i];
-      const st = STATES.find(x => x.name === leg.to);
-      if (!st) { toast(`Unknown destination: ${leg.to}`); setBuilding(false); return; }
       setProgress(`Leg ${i + 1}/${legs.length}: ${leg.from} → ${leg.to}…`);
+      const coords = await resolveCoords(leg.to);
+      if (!coords) { toast(`Couldn't find location: ${leg.to}`); setBuilding(false); return; }
 
       let s = leg.start, e = leg.end;
       if (e < s) [s, e] = [e, s];
@@ -86,11 +118,11 @@ export default function TripPlanner({ wardrobe, destination, skinTone, toast, go
       if (endD > maxEnd) { endD = maxEnd; note = 'Showing the first 7 days. '; }
 
       let fc;
-      try { fc = await fetchForecast(st.lat, st.lon, iso(startD), iso(endD)); }
+      try { fc = await fetchForecast(coords.lat, coords.lon, iso(startD), iso(endD)); }
       catch {
         try {
           const a = new Date(); const b = new Date(); b.setDate(b.getDate() + Math.min(6, Math.round((endD.getTime() - startD.getTime()) / 864e5)));
-          fc = await fetchForecast(st.lat, st.lon, iso(a), iso(b));
+          fc = await fetchForecast(coords.lat, coords.lon, iso(a), iso(b));
           note += `Using nearest available forecast for ${leg.to}. `;
         } catch { note += `Couldn't load forecast for ${leg.to}. `; fc = null; }
       }
