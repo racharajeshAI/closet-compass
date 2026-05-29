@@ -4,6 +4,7 @@ import type { Garment, Category, DayForecast, WeatherSnapshot, TempBucket } from
 import { codeInfo, isRain, isSnow } from '../../../shared/lib/weatherCodes';
 import { bucketFor, SUITABLE } from '../../../shared/lib/temperature';
 import { COLOR_TIP, PALETTE, factorsFor, wantsOuter } from './weatherRules';
+import { pickColorCoordinated, outfitHarmony } from './colorCoordination';
 import type { OutfitSession, PlanDay, TripPlan } from '../types';
 
 /** Infer the real slot from TYPE, falling back to stored category — robust to mis-tagging. */
@@ -86,21 +87,29 @@ export function recommendSession(w: WeatherSnapshot, session: string, emoji: str
   const b = bucketFor(w.feelsLike);
   const chosen: Garment[] = [];
 
+  // Pick top first (sets the color direction)
   const top = rot.top.pick(suitable(pools.tops, b));
   if (top) chosen.push(top);
   const isDress = top ? effCat(top) === 'dress' : false;
   if (!isDress) {
-    const bottom = rot.bottom.pick(suitable(pools.bottoms, b));
-    if (bottom) chosen.push(bottom);
+    // Color-coordinate bottom with chosen top
+    const bottomPool = suitable(pools.bottoms, b);
+    const bottom = pickColorCoordinated(bottomPool, chosen, rot.bottom.pick(bottomPool));
+    if (bottom) { chosen.push(bottom); rot.bottom.pick([bottom]); } // mark as used
   }
   const wantedOuter = wantsOuter(w);
   let hasOuter = false;
   if (wantedOuter) {
-    const outer = rot.outer.pick(suitable(pools.outers, b, false)); // never force a hot-weather jacket
-    if (outer) { chosen.push(outer); hasOuter = true; }
+    const outerPool = suitable(pools.outers, b, false);
+    const outer = pickColorCoordinated(outerPool, chosen, rot.outer.pick(outerPool));
+    if (outer) { chosen.push(outer); hasOuter = true; rot.outer.pick([outer]); }
   }
-  const foot = rot.foot.pick(suitable(pools.foots, b));
-  if (foot) chosen.push(foot);
+  // Color-coordinate footwear with the full outfit
+  const footPool = suitable(pools.foots, b);
+  const foot = pickColorCoordinated(footPool, chosen, rot.foot.pick(footPool));
+  if (foot) { chosen.push(foot); rot.foot.pick([foot]); }
+
+  const harmony = outfitHarmony(chosen);
 
   return {
     session, emoji, temp: w.temp, feelsLike: w.feelsLike, code: w.code,
@@ -110,6 +119,7 @@ export function recommendSession(w: WeatherSnapshot, session: string, emoji: str
     palette: PALETTE[b],
     factors: factorsFor(w),
     suggestion: suggestion(chosen, w, wantedOuter),
+    harmony: Math.round(harmony * 100),
   };
 }
 

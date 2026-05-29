@@ -94,6 +94,7 @@ export default function TripPlanner({ wardrobe, destination, toast, goToCloset }
                             )) : <div className="nomatch">No close match on the rail — see the suggestion below.</div>}
                           </div>
                           <div className="why" dangerouslySetInnerHTML={{ __html: ps?.why || `A ${bucketFor(fs.feelsLike)} look.` }} />
+                          {ps && ps.harmony != null && <div className="harmony" title="Color coordination score"><span className="harmony-dot" style={{ background: ps.harmony >= 70 ? '#6E7C5B' : ps.harmony >= 40 ? '#C29B45' : '#BD5B3D' }} />{ps.harmony >= 70 ? 'Color-coordinated' : ps.harmony >= 40 ? 'Decent match' : 'Bold mix'} · {ps.harmony}%</div>}
                           {ps && <div className="colors">{ps.colors}<span className="pal">{ps.palette.map((h, i) => <i key={i} style={{ background: h }} />)}</span></div>}
                           <div className="suggest"><b>If you'd rather not / don't have it</b>{ps?.suggestion}</div>
                         </div>

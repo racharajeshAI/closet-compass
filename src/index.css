@@ -215,6 +215,11 @@ nav{display:flex;gap:6px;margin:22px 0 6px;flex-wrap:wrap;animation:tabRowIn .5s
 .suggest{margin-top:auto;background:var(--paper-2);border-radius:11px;padding:11px 13px;font-size:12.5px;line-height:1.5;border:1px dashed var(--line)}
 .suggest b{color:var(--clay-dk);display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
 
+/* Harmony score */
+.harmony{font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:6px;margin-top:2px}
+.harmony-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none;transition:transform .2s}
+.harmony:hover .harmony-dot{transform:scale(1.3)}
+
 /* misc */
 .loader{display:flex;align-items:center;gap:12px;color:var(--ink-soft);font-family:"Fraunces";font-style:italic;font-size:16px;padding:34px 0;animation:loaderIn .4s cubic-bezier(.2,.7,.2,1) both}
 @keyframes loaderIn{from{opacity:0}to{opacity:1}}

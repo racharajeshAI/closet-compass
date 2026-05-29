@@ -5,6 +5,7 @@ export interface OutfitSession {
   why: string; colors: string; palette: string[];
   factors: string[];
   suggestion: string;
+  harmony?: number; // 0–100 color coordination score
 }
 export interface PlanDay { date: string; label: string; sessions: OutfitSession[]; }
 export interface TripPlan { overview: string; packingList: string[]; days: PlanDay[]; }
