@@ -25,6 +25,7 @@ const PRESETS: { name: string; base: string; model: string }[] = [
 
 export default function WardrobeManager({ wardrobe, setWardrobe, config, setConfig, toast }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
   const [detecting, setDetecting] = useState<Set<string>>(new Set());
   const [showSettings, setShowSettings] = useState(false);
@@ -88,6 +89,7 @@ export default function WardrobeManager({ wardrobe, setWardrobe, config, setConf
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           {wardrobe.length > 0 && <span className="garment-count">{wardrobe.length} item{wardrobe.length !== 1 ? 's' : ''}</span>}
           <button className="btn ghost" aria-expanded={showSettings} onClick={() => setShowSettings(s => !s)}>⚙ Detection</button>
+          <button className="btn ghost" onClick={() => cameraRef.current?.click()} aria-label="Take a photo">📷 Snap</button>
           <button className="btn" onClick={() => fileRef.current?.click()}>＋ Add garments</button>
         </div>
       </div>
@@ -152,7 +154,11 @@ export default function WardrobeManager({ wardrobe, setWardrobe, config, setConf
         <span className="ico" aria-hidden="true">🧺</span>
         <div className="big">Drag photos here, or click to browse</div>
         <div className="sub">JPEG/PNG/WEBP/HEIC up to 12 MB. Saved locally on this device.</div>
+        <div className="drop-actions">
+          <button className="btn ghost" onClick={e => { e.stopPropagation(); cameraRef.current?.click(); }}>📷 Take a photo</button>
+        </div>
         <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={e => { handleFiles([...(e.target.files || [])]); e.currentTarget.value = ''; }} />
+        <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={e => { handleFiles([...(e.target.files || [])]); e.currentTarget.value = ''; }} />
       </div>
 
       {wardrobe.length === 0 ? (

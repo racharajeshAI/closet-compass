@@ -110,6 +110,7 @@ nav{display:flex;gap:6px;margin:22px 0 6px;flex-wrap:wrap;animation:tabRowIn .5s
 .drop .big{font-family:"Fraunces";font-size:21px;font-weight:600;margin-bottom:6px;transition:transform .3s ease}
 .drop:hover .big{transform:scale(1.02)}
 .drop .sub{font-size:13px;color:var(--ink-soft)}
+.drop-actions{margin-top:14px;display:flex;justify-content:center;gap:10px}
 .drop .ico{font-size:30px;display:block;margin-bottom:10px;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
 .drop:hover .ico{transform:scale(1.15) rotate(-5deg)}
 .drop .ico{animation:dropBounce 3s ease-in-out infinite}
