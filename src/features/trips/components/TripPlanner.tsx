@@ -6,7 +6,7 @@ import type { Garment, DayForecast } from '../../../shared/types/domain';
 import { fetchForecast, toDays, isoDate } from '../../weather/services/weatherService';
 import { planTrip } from '../../recommendations/rules/engine';
 import type { TripPlan } from '../../recommendations/types';
-import type { SavedTrip } from '../../../shared/storage/tripsDb';
+import type { SavedTrip, TripLeg } from '../../../shared/storage/tripsDb';
 import { allTrips, putTrip, deleteTrip } from '../../../shared/storage/wardrobeDb';
 
 interface Props {
@@ -18,48 +18,101 @@ interface Props {
 
 type View = 'list' | 'new' | { trip: SavedTrip };
 
+const today = new Date();
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const addDays = (d: Date, n: number) => { const r = new Date(d); r.setDate(r.getDate() + n); return r; };
+
+function emptyLeg(i: number): TripLeg {
+  const s = addDays(today, i * 3);
+  return {
+    id: 'l' + Date.now() + i,
+    from: 'Ohio',
+    to: 'Wyoming',
+    start: iso(s),
+    end: iso(addDays(s, 3)),
+  };
+}
+
 export default function TripPlanner({ wardrobe, destination, toast, goToCloset }: Props) {
-  const today = new Date(); const soon = new Date(); soon.setDate(soon.getDate() + 3);
   const [trips, setTrips] = useState<SavedTrip[]>([]);
   const [view, setView] = useState<View>('list');
-  const [from, setFrom] = useState('Ohio');
-  const [to, setTo] = useState(destination || 'Wyoming');
-  const [start, setStart] = useState(isoDate(today));
-  const [end, setEnd] = useState(isoDate(soon));
-  const [loading, setLoading] = useState(false);
-  const [note, setNote] = useState('');
+  const [tripName, setTripName] = useState('');
+  const [legs, setLegs] = useState<TripLeg[]>([emptyLeg(0)]);
+  const [building, setBuilding] = useState(false);
+  const [progress, setProgress] = useState('');
 
   useEffect(() => { allTrips().then(setTrips).catch(() => {}); }, []);
-  useEffect(() => { if (destination) { setTo(destination); setView('new'); } }, [destination]);
+  useEffect(() => { if (destination && view === 'new') setLegs(prev => prev.map((l, i) => i === 0 ? { ...l, to: destination } : l)); }, [destination]);
 
-  async function run() {
+  function addLeg() {
+    const last = legs[legs.length - 1];
+    const s = last ? addDays(new Date(last.end + 'T12:00'), 0) : today;
+    setLegs([...legs, {
+      id: 'l' + Date.now(),
+      from: last?.to || 'Ohio',
+      to: 'Arizona',
+      start: iso(s),
+      end: iso(addDays(s, 3)),
+    }]);
+  }
+
+  function removeLeg(id: string) {
+    if (legs.length <= 1) return;
+    setLegs(legs.filter(l => l.id !== id));
+  }
+
+  function patchLeg(id: string, field: keyof TripLeg, value: string) {
+    setLegs(legs.map(l => l.id === id ? { ...l, [field]: value } : l));
+  }
+
+  async function buildTrip() {
     if (!wardrobe.length) { toast('Add a few garments first ⟡'); goToCloset(); return; }
-    let s = start, e = end; if (e < s) [s, e] = [e, s];
-    setLoading(true); setNote('');
-    const st = STATES.find(x => x.name === to)!;
-    const startD = new Date(s + 'T00:00'); let endD = new Date(e + 'T00:00');
-    const maxEnd = new Date(startD); maxEnd.setDate(maxEnd.getDate() + 6);
-    let localNote = '';
-    if (endD > maxEnd) { endD = maxEnd; localNote = 'Showing the first 7 days for clarity. '; }
-    let fc;
-    try { fc = await fetchForecast(st.lat, st.lon, isoDate(startD), isoDate(endD)); }
-    catch {
-      try {
-        const a = new Date(); const b = new Date(); b.setDate(b.getDate() + Math.min(6, Math.round((endD.getTime() - startD.getTime()) / 864e5)));
-        fc = await fetchForecast(st.lat, st.lon, isoDate(a), isoDate(b));
-        localNote += `Your dates are outside the live forecast window, so this uses the nearest available forecast for ${to} as a seasonal guide. `;
-      } catch { setNote(`Couldn't load a forecast for ${to} on those dates. Try dates within the next two weeks.`); setLoading(false); return; }
+    setBuilding(true);
+    const built: TripLeg[] = [];
+
+    for (let i = 0; i < legs.length; i++) {
+      const leg = legs[i];
+      const st = STATES.find(x => x.name === leg.to);
+      if (!st) { toast(`Unknown destination: ${leg.to}`); setBuilding(false); return; }
+      setProgress(`Leg ${i + 1}/${legs.length}: ${leg.from} → ${leg.to}…`);
+
+      let s = leg.start, e = leg.end;
+      if (e < s) [s, e] = [e, s];
+      const startD = new Date(s + 'T00:00'); let endD = new Date(e + 'T00:00');
+      const maxEnd = new Date(startD); maxEnd.setDate(maxEnd.getDate() + 6);
+      let note = '';
+      if (endD > maxEnd) { endD = maxEnd; note = 'Showing the first 7 days. '; }
+
+      let fc;
+      try { fc = await fetchForecast(st.lat, st.lon, iso(startD), iso(endD)); }
+      catch {
+        try {
+          const a = new Date(); const b = new Date(); b.setDate(b.getDate() + Math.min(6, Math.round((endD.getTime() - startD.getTime()) / 864e5)));
+          fc = await fetchForecast(st.lat, st.lon, iso(a), iso(b));
+          note += `Using nearest available forecast for ${leg.to}. `;
+        } catch { note += `Couldn't load forecast for ${leg.to}. `; fc = null; }
+      }
+
+      if (fc) {
+        const days = toDays(fc);
+        const plan = planTrip(wardrobe, days, leg.from, leg.to);
+        built.push({ ...leg, plan, days, note });
+      } else {
+        built.push({ ...leg, note });
+      }
     }
-    const days = toDays(fc);
-    const plan = planTrip(wardrobe, days, from, to);
+
     const saved: SavedTrip = {
       id: 't' + Date.now() + Math.random().toString(36).slice(2, 7),
-      from, to, start: s, end: e, created: Date.now(), plan, days, note: localNote,
+      name: tripName || `${legs[0].from} → ${legs.map(l => l.to).join(' → ')}`,
+      legs: built,
+      created: Date.now(),
     };
     await putTrip(saved);
     setTrips(prev => [saved, ...prev]);
     setView({ trip: saved });
-    setLoading(false);
+    setBuilding(false);
+    setProgress('');
   }
 
   function removeTrip(id: string) {
@@ -86,7 +139,7 @@ export default function TripPlanner({ wardrobe, destination, toast, goToCloset }
     return () => clearTimeout(timer);
   }, [view]);
 
-  // ── Trip list view ──
+  // ── Trip list ──
   if (view === 'list') {
     return (
       <section className="view" aria-labelledby="trip-h">
@@ -94,38 +147,42 @@ export default function TripPlanner({ wardrobe, destination, toast, goToCloset }
           <div>
             <div className="kicker">Section Three</div>
             <h2 id="trip-h">Your trips</h2>
-            <p>Plan outfits for every destination. Each trip gets its own forecast, packing list and daily looks from your closet.</p>
+            <p>Multi-stop journeys — each leg gets its own forecast, packing list and daily outfits.</p>
           </div>
-          <button className="btn" onClick={() => { setView('new'); setTo(destination || 'Wyoming'); setFrom('Ohio'); setStart(isoDate(today)); setEnd(isoDate(soon)); }}>＋ New trip</button>
+          <button className="btn" onClick={() => { setView('new'); setTripName(''); setLegs([emptyLeg(0)]); }}>＋ New trip</button>
         </div>
         {trips.length === 0 ? (
           <div className="empty">
             <span className="ico" aria-hidden="true">✈️</span>
             <div style={{ fontFamily: '"Fraunces"', fontSize: 18, fontWeight: 600, marginBottom: 6 }}>No trips yet</div>
-            <div style={{ fontSize: 13, maxWidth: 340, margin: '0 auto' }}>Plan your first trip and we'll pack your closet around the forecast.</div>
+            <div style={{ fontSize: 13, maxWidth: 340, margin: '0 auto' }}>Plan your first multi-stop trip — we'll pack your closet around every leg.</div>
             <button className="btn" style={{ marginTop: 16 }} onClick={() => setView('new')}>＋ Plan your first trip</button>
           </div>
         ) : (
           <div className="trip-list">
             {trips.map((t, i) => {
-              const hi = Math.max(...t.days.flatMap(d => d.sessions.map(s => s.feelsLike)));
-              const lo = Math.min(...t.days.flatMap(d => d.sessions.map(s => s.feelsLike)));
-              const itemCount = t.plan.packItems.length;
+              const allFeels = t.legs.filter(l => l.plan).flatMap(l => l.days!.flatMap(d => d.sessions.map(s => s.feelsLike)));
+              const hi = allFeels.length ? Math.max(...allFeels) : 0;
+              const lo = allFeels.length ? Math.min(...allFeels) : 0;
+              const totalItems = t.legs.reduce((n, l) => n + (l.plan?.packItems.length || 0), 0);
               return (
                 <div className="trip-card reveal-item" key={t.id} style={{ animationDelay: `${i * .06}s` }} onClick={() => setView({ trip: t })}>
                   <div className="trip-card-head">
-                    <div className="trip-route">{t.from} → {t.to}</div>
+                    <div className="trip-route">{t.name}</div>
                     <button className="trip-del" onClick={e => { e.stopPropagation(); removeTrip(t.id); }} aria-label="Remove trip">✕</button>
                   </div>
-                  <div className="trip-dates">{new Date(t.start + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – {new Date(t.end + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
-                  <div className="trip-summary">
-                    <span>{lo}–{hi}°F</span>
-                    <span>·</span>
-                    <span>{itemCount} item{itemCount !== 1 ? 's' : ''} to pack</span>
-                    <span>·</span>
-                    <span>{t.days.length} day{t.days.length !== 1 ? 's' : ''}</span>
+                  <div className="trip-legs-preview">
+                    {t.legs.map((l, j) => (
+                      <span key={j} className="trip-leg-tag">{l.from} → {l.to}</span>
+                    ))}
                   </div>
-                  <div className="trip-preview">{t.plan.overview.slice(0, 100)}{t.plan.overview.length > 100 ? '…' : ''}</div>
+                  <div className="trip-dates">
+                    {t.legs.length} leg{t.legs.length !== 1 ? 's' : ''} · {new Date(t.legs[0].start + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – {new Date(t.legs[t.legs.length - 1].end + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  </div>
+                  <div className="trip-summary">
+                    {allFeels.length > 0 && <>{lo}–{hi}°F · </>}
+                    {totalItems} item{totalItems !== 1 ? 's' : ''} to pack
+                  </div>
                 </div>
               );
             })}
@@ -142,113 +199,142 @@ export default function TripPlanner({ wardrobe, destination, toast, goToCloset }
         <div className="sec-head">
           <div>
             <div className="kicker">Section Three</div>
-            <h2 id="trip-h">Plan a new trip</h2>
-            <p>Pick where and when. We'll pull the forecast and style your packing list.</p>
+            <h2 id="trip-h">Plan a trip</h2>
+            <p>Add legs for each stop. We'll pull the forecast for each destination and plan your outfits.</p>
           </div>
           <button className="btn ghost" onClick={() => setView('list')}>← Back to trips</button>
         </div>
         <div className="panel">
-          <div className="form">
-            <div className="field"><label htmlFor="from">Travelling from</label><select id="from" value={from} onChange={e => setFrom(e.target.value)}>{STATES.map(s => <option key={s.name}>{s.name}</option>)}</select></div>
-            <div className="field"><label htmlFor="to">Travelling to</label><select id="to" value={to} onChange={e => setTo(e.target.value)}>{STATES.map(s => <option key={s.name}>{s.name}</option>)}</select></div>
-            <div className="field"><label htmlFor="sd">Depart</label><input id="sd" type="date" value={start} onChange={e => setStart(e.target.value)} /></div>
-            <div className="field"><label htmlFor="ed">Return</label><input id="ed" type="date" value={end} onChange={e => setEnd(e.target.value)} /></div>
-            <div className="field full"><button className="btn" style={{ width: '100%', justifyContent: 'center' }} disabled={loading} onClick={run}>{loading ? 'Reading the skies…' : '⟡ Style my trip'}</button></div>
+          <div className="field" style={{ marginBottom: 18 }}>
+            <label htmlFor="tname">Trip name (optional)</label>
+            <input id="tname" value={tripName} placeholder="e.g. West Coast Road Trip" onChange={e => setTripName(e.target.value)} />
+          </div>
+
+          {legs.map((leg, i) => (
+            <div className="leg-card" key={leg.id}>
+              <div className="leg-header">
+                <span className="leg-num">Leg {i + 1}</span>
+                {legs.length > 1 && <button className="leg-remove" onClick={() => removeLeg(leg.id)} aria-label="Remove leg">✕</button>}
+              </div>
+              <div className="form">
+                <div className="field"><label>From</label><select value={leg.from} onChange={e => patchLeg(leg.id, 'from', e.target.value)}>{STATES.map(s => <option key={s.name}>{s.name}</option>)}</select></div>
+                <div className="field"><label>To</label><select value={leg.to} onChange={e => patchLeg(leg.id, 'to', e.target.value)}>{STATES.map(s => <option key={s.name}>{s.name}</option>)}</select></div>
+                <div className="field"><label>Depart</label><input type="date" value={leg.start} onChange={e => patchLeg(leg.id, 'start', e.target.value)} /></div>
+                <div className="field"><label>Return</label><input type="date" value={leg.end} onChange={e => patchLeg(leg.id, 'end', e.target.value)} /></div>
+              </div>
+            </div>
+          ))}
+
+          <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+            <button className="btn ghost" onClick={addLeg}>＋ Add another leg</button>
+            <button className="btn" style={{ flex: 1, justifyContent: 'center' }} disabled={building} onClick={buildTrip}>
+              {building ? progress : '⟡ Style my trip'}
+            </button>
           </div>
         </div>
-        {loading && <div style={{ marginTop: 26 }}><div className="skeleton" style={{ height: 80, borderRadius: 14, marginBottom: 16 }} /><div className="skeleton" style={{ height: 60, borderRadius: 14, marginBottom: 16 }} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 18 }}>{Array.from({ length: 3 }).map((_, i) => <div key={i} className="skeleton" style={{ height: 220, borderRadius: 18 }} />)}</div></div>}
-        {note && <div className="note" style={{ marginTop: 16 }}>{note}</div>}
+        {building && <div style={{ marginTop: 26 }}><div className="skeleton" style={{ height: 80, borderRadius: 14 }} /></div>}
       </section>
     );
   }
 
-  // ── Trip detail view ──
+  // ── Trip detail ──
   const active = view.trip;
-  const plan = active.plan;
-  const days = active.days;
 
   return (
     <section className="view" aria-labelledby="trip-h">
       <div className="sec-head">
         <div>
           <div className="kicker">Section Three</div>
-          <h2 id="trip-h">{active.from} → {active.to}</h2>
-          <p>{new Date(active.start + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} – {new Date(active.end + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</p>
+          <h2 id="trip-h">{active.name}</h2>
+          <p>{active.legs.length} leg{active.legs.length !== 1 ? 's' : ''} · {new Date(active.legs[0].start + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – {new Date(active.legs[active.legs.length - 1].end + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn ghost" onClick={() => setView('list')}>← All trips</button>
-          <button className="btn" onClick={() => { setView('new'); setTo(active.to); setFrom(active.from); setStart(active.start); setEnd(active.end); }}>⟳ Re-plan</button>
         </div>
       </div>
 
-      <div className="overview"><div className="ov-k">{active.from} → {active.to}</div><p>{plan.overview}</p></div>
-
-      {plan.packItems.length > 0 && (
-        <div className="pack">
-          <h4>What to pack</h4>
-          <div className="pack-grid">
-            {plan.packItems.map((p, i) => (
-              <div className="pack-card reveal-item" key={p.id} style={{ animationDelay: `${i * .06}s` }}>
-                <div className="pack-thumb" style={{ backgroundImage: `url('${p.image}')` }} />
-                <div className="pack-info">
-                  <span className="pack-name">{p.name}</span>
-                  <span className="pack-meta">
-                    <span className="pack-color"><span className="swatch" style={{ background: p.hex }} />{p.color}</span>
-                    <span className="pack-warmth">{p.warmth}</span>
-                  </span>
-                  <span className="pack-usage">Worn {p.totalSessions}× across {p.daysUsed} day{p.daysUsed !== 1 ? 's' : ''}</span>
-                </div>
-              </div>
-            ))}
+      {active.legs.map((leg, li) => (
+        <div key={leg.id} className="leg-section">
+          <div className="leg-divider">
+            <span className="leg-badge">Leg {li + 1}</span>
+            <span className="leg-route-text">{leg.from} → {leg.to}</span>
+            <span className="leg-date-range">{new Date(leg.start + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – {new Date(leg.end + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
           </div>
-          {plan.extras.length > 0 && (
-            <>
-              <h4 style={{ marginTop: 18 }}>Don't forget</h4>
-              <div className="chips">
-                {plan.extras.map((e, i) => <span className="chip" key={i} style={{ animationDelay: `${i * .06}s` }}>✓ {e}</span>)}
-              </div>
-            </>
-          )}
-        </div>
-      )}
 
-      {days.map(day => {
-        const pd = plan.days.find(x => x.date === day.date);
-        return (
-          <div className="day" key={day.date}>
-            <div className="dhead"><h3>{day.label}</h3><span className="dmeta">{day.sessions.map(s => `${s.emoji} ${s.feelsLike}°`).join('   ')}</span></div>
-            <div className="sessions">
-              {day.sessions.map(fs => {
-                const ps = pd?.sessions.find(x => x.session === fs.session);
-                const [label, emoji] = codeInfo(fs.code); const col = tempColor(fs.feelsLike);
-                const items = (ps?.itemIds || []).map(byId).filter(Boolean) as Garment[];
-                return (
-                  <div className="ses reveal-item" key={fs.session} style={{ animationDelay: `${(day.sessions.indexOf(fs)) * .1}s` }}>
-                    <div className="top" style={{ background: col }}>
-                      <div className="s-name">{fs.emoji} {fs.session}</div>
-                      <div className="s-tmp"><b>{fs.feelsLike}°</b><span>{emoji} {label}</span></div>
-                    </div>
-                    <div className="body">
-                      {ps && ps.factors.length > 0 && <div className="factors">{ps.factors.map((f, i) => <span className="factor" key={i}>{f}</span>)}</div>}
-                      <div className="outfit">
-                        {items.length ? items.map(it => (
-                          <div className="oi" key={it.id}><div className="ph" role="img" aria-label={`${it.color} ${it.type}`} style={{ backgroundImage: `url('${it.image}')` }} /><div className="lbl">{it.type}</div></div>
-                        )) : <div className="nomatch">No close match on the rail — see the suggestion below.</div>}
+          {leg.plan && (
+            <>
+              <div className="overview"><div className="ov-k">{leg.from} → {leg.to}</div><p>{leg.plan.overview}</p></div>
+
+              {leg.plan.packItems.length > 0 && (
+                <div className="pack">
+                  <h4>What to pack for this leg</h4>
+                  <div className="pack-grid">
+                    {leg.plan.packItems.map((p, i) => (
+                      <div className="pack-card reveal-item" key={p.id} style={{ animationDelay: `${i * .06}s` }}>
+                        <div className="pack-thumb" style={{ backgroundImage: `url('${p.image}')` }} />
+                        <div className="pack-info">
+                          <span className="pack-name">{p.name}</span>
+                          <span className="pack-meta">
+                            <span className="pack-color"><span className="swatch" style={{ background: p.hex }} />{p.color}</span>
+                            <span className="pack-warmth">{p.warmth}</span>
+                          </span>
+                          <span className="pack-usage">Worn {p.totalSessions}× across {p.daysUsed} day{p.daysUsed !== 1 ? 's' : ''}</span>
+                        </div>
                       </div>
-                      <div className="why" dangerouslySetInnerHTML={{ __html: ps?.why || `A ${bucketFor(fs.feelsLike)} look.` }} />
-                      {ps && ps.harmony != null && <div className="harmony" title="Color coordination score"><span className="harmony-dot" style={{ background: ps.harmony >= 70 ? '#CDE9DC' : ps.harmony >= 40 ? '#999' : '#666' }} />{ps.harmony >= 70 ? 'Color-coordinated' : ps.harmony >= 40 ? 'Decent match' : 'Bold mix'} · {ps.harmony}%</div>}
-                      {ps && ps.reuse && ps.reuse.length > 0 && <div className="reuse-warn">↻ {ps.reuse.map(r => r.name).join(', ')} {ps.reuse.length > 1 ? 'are' : 'is'} getting a lot of use — consider adding variety to your wardrobe.</div>}
-                      {ps && <div className="colors">{ps.colors}<span className="pal">{ps.palette.map((h, i) => <i key={i} style={{ background: h }} />)}</span></div>}
-                      <div className="suggest"><b>If you'd rather not / don't have it</b>{ps?.suggestion}</div>
+                    ))}
+                  </div>
+                  {leg.plan.extras.length > 0 && (
+                    <>
+                      <h4 style={{ marginTop: 18 }}>Don't forget</h4>
+                      <div className="chips">
+                        {leg.plan.extras.map((e, i) => <span className="chip" key={i} style={{ animationDelay: `${i * .06}s` }}>✓ {e}</span>)}
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {(leg.days || []).map(day => {
+                const pd = leg.plan!.days.find(x => x.date === day.date);
+                return (
+                  <div className="day" key={day.date}>
+                    <div className="dhead"><h3>{day.label}</h3><span className="dmeta">{day.sessions.map(s => `${s.emoji} ${s.feelsLike}°`).join('   ')}</span></div>
+                    <div className="sessions">
+                      {day.sessions.map(fs => {
+                        const ps = pd?.sessions.find(x => x.session === fs.session);
+                        const [label, emoji] = codeInfo(fs.code); const col = tempColor(fs.feelsLike);
+                        const items = (ps?.itemIds || []).map(byId).filter(Boolean) as Garment[];
+                        return (
+                          <div className="ses reveal-item" key={fs.session} style={{ animationDelay: `${(day.sessions.indexOf(fs)) * .1}s` }}>
+                            <div className="top" style={{ background: col }}>
+                              <div className="s-name">{fs.emoji} {fs.session}</div>
+                              <div className="s-tmp"><b>{fs.feelsLike}°</b><span>{emoji} {label}</span></div>
+                            </div>
+                            <div className="body">
+                              {ps && ps.factors.length > 0 && <div className="factors">{ps.factors.map((f, i) => <span className="factor" key={i}>{f}</span>)}</div>}
+                              <div className="outfit">
+                                {items.length ? items.map(it => (
+                                  <div className="oi" key={it.id}><div className="ph" role="img" aria-label={`${it.color} ${it.type}`} style={{ backgroundImage: `url('${it.image}')` }} /><div className="lbl">{it.type}</div></div>
+                                )) : <div className="nomatch">No close match on the rail — see the suggestion below.</div>}
+                              </div>
+                              <div className="why" dangerouslySetInnerHTML={{ __html: ps?.why || `A ${bucketFor(fs.feelsLike)} look.` }} />
+                              {ps && ps.harmony != null && <div className="harmony" title="Color coordination score"><span className="harmony-dot" style={{ background: ps.harmony >= 70 ? '#CDE9DC' : ps.harmony >= 40 ? '#999' : '#666' }} />{ps.harmony >= 70 ? 'Color-coordinated' : ps.harmony >= 40 ? 'Decent match' : 'Bold mix'} · {ps.harmony}%</div>}
+                              {ps && ps.reuse && ps.reuse.length > 0 && <div className="reuse-warn">↻ {ps.reuse.map(r => r.name).join(', ')} {ps.reuse.length > 1 ? 'are' : 'is'} getting a lot of use — consider adding variety.</div>}
+                              {ps && <div className="colors">{ps.colors}<span className="pal">{ps.palette.map((h, i) => <i key={i} style={{ background: h }} />)}</span></div>}
+                              <div className="suggest"><b>If you'd rather not / don't have it</b>{ps?.suggestion}</div>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 );
               })}
-            </div>
-          </div>
-        );
-      })}
-      {active.note && <div className="note">{active.note}</div>}
+            </>
+          )}
+          {leg.note && <div className="note">{leg.note}</div>}
+        </div>
+      ))}
     </section>
   );
 }

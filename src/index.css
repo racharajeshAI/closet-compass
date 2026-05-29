@@ -208,6 +208,18 @@ nav{display:flex;gap:6px;margin:22px 0 6px;flex-wrap:wrap;animation:tabRowIn .5s
 .trip-dates{font-size:13px;color:var(--ink-soft);margin-top:4px}
 .trip-summary{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--ink-soft);margin-top:10px;flex-wrap:wrap}
 .trip-preview{font-size:12.5px;color:var(--ink-soft);margin-top:10px;line-height:1.5;opacity:.8}
+.trip-legs-preview{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.trip-leg-tag{font-size:11px;font-weight:600;background:rgba(205,233,220,.12);border:1px solid rgba(205,233,220,.25);color:var(--ink-soft);padding:3px 10px;border-radius:999px;letter-spacing:.02em}
+.leg-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;animation:packIn .35s cubic-bezier(.2,.7,.2,1) both}
+.leg-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.leg-num{font-family:"Fraunces";font-weight:700;font-size:15px;color:var(--ink)}
+.leg-remove{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;transition:.2s}
+.leg-remove:hover{border-color:var(--sage);color:var(--ink)}
+.leg-section{margin-top:30px}
+.leg-divider{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px solid var(--line);margin-bottom:18px;flex-wrap:wrap}
+.leg-badge{font-family:"Fraunces";font-weight:700;font-size:12px;background:var(--ink);color:var(--paper);padding:4px 12px;border-radius:999px;letter-spacing:.06em}
+.leg-route-text{font-family:"Fraunces";font-weight:600;font-size:18px}
+.leg-date-range{font-size:13px;color:var(--ink-soft);margin-left:auto}
 
 .day{margin-top:30px}
 .day .dhead{display:flex;align-items:baseline;gap:14px;border-bottom:1.5px solid var(--line);padding-bottom:10px;margin-bottom:18px}
