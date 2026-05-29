@@ -8,7 +8,7 @@
 import type { Category, Warmth } from '../../../shared/types/domain';
 import { extractColor } from '../../../shared/lib/color';
 
-export type Provider = 'off' | 'ollama' | 'anthropic' | 'openai';
+export type Provider = 'off' | 'ollama' | 'anthropic' | 'openai' | 'backend';
 
 /** Browser-key providers are inherently dev-only: the key is visible client-side. */
 export function isBrowserKeyProvider(p: Provider): boolean {
@@ -26,7 +26,7 @@ export interface DetectConfig {
   apiBase: string;
 }
 export const DEFAULT_CONFIG: DetectConfig = {
-  provider: 'ollama',
+  provider: 'backend',
   ollamaUrl: 'http://localhost:11434',
   ollamaModel: 'qwen2.5vl',
   anthropicKey: '',
@@ -138,6 +138,22 @@ export async function testOllama(cfg: DetectConfig): Promise<{ ok: boolean; msg:
   return { ok: true, msg: `Connected — ${cfg.ollamaModel} is ready.` };
 }
 
+/** Production path: call our own serverless proxy. The AI key lives on the server. */
+async function detectBackend(dataUrl: string) {
+  let res: Response;
+  try {
+    res = await fetch('/api/analyze', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: dataUrl }),
+    });
+  } catch { throw new Error('Cannot reach the backend — is the site deployed (or running via `vercel dev`)?'); }
+  if (!res.ok) {
+    const t = await res.text().catch(() => '');
+    throw new Error(`Backend ${res.status}: ${t.slice(0, 140)}`);
+  }
+  return res.json();
+}
+
 export interface DetectResult {
   name: string; type: string; category: Category; color: string; hex: string;
   pattern: string; warmth: Warmth; formality: string; aiConfidence?: number; aiUsed: boolean; error?: string;
@@ -153,7 +169,8 @@ export async function detectGarment(dataUrl: string, cfg: DetectConfig): Promise
   let error: string | undefined;
   if (cfg.provider !== 'off') {
     try {
-      ai = cfg.provider === 'ollama' ? await detectOllama(dataUrl, cfg)
+      ai = cfg.provider === 'backend' ? await detectBackend(dataUrl)
+        : cfg.provider === 'ollama' ? await detectOllama(dataUrl, cfg)
         : cfg.provider === 'openai' ? await detectOpenAI(dataUrl, cfg)
         : await detectAnthropic(dataUrl, cfg);
     } catch (e: any) { error = e?.message || 'detection failed'; }

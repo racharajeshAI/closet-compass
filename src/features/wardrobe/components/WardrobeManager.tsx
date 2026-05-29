@@ -81,20 +81,25 @@ export default function WardrobeManager({ wardrobe, setWardrobe, config, setConf
           <div className="field">
             <label htmlFor="provider">Auto-detect engine</label>
             <select id="provider" value={config.provider} onChange={e => commit({ ...config, provider: e.target.value as DetectConfig['provider'] })}>
-              <option value="ollama">Local Ollama (free, on-device, private)</option>
-              <option value="anthropic">Anthropic API — developer/local only</option>
-              <option value="openai">OpenAI-compatible API — developer/local only</option>
+              <option value="backend">Built-in AI — no setup, uses the app's key (recommended)</option>
+              <option value="openai">Bring your own key — any OpenAI-compatible LLM</option>
+              <option value="anthropic">Bring your own Anthropic key</option>
+              <option value="ollama">Local Ollama — private, runs on your machine</option>
               <option value="off">Off — colour only, tag by hand</option>
             </select>
           </div>
 
           {devOnly && (
             <p className="warn full" role="alert">
-              ⚠ <b>Developer / local mode.</b> Your API key is stored in this browser and sent
-              directly from it — never use a production key here. For a public deployment, cloud
-              AI must run behind a backend (see <code>docs/security.md</code>). For a private,
-              key-free option use <b>Local Ollama</b>.
+              ⚠ <b>Your key, your browser.</b> The key you enter is stored in this browser and
+              sent directly from it. That's fine for your own personal key, but anyone using this
+              device could read it — don't paste a shared or production key. The <b>Built-in AI</b>
+              option above keeps a key on the server instead, so nothing is exposed here.
             </p>
+          )}
+
+          {config.provider === 'backend' && (
+            <p className="hint full">The AI key lives only on the server (Vercel env var <code>AI_API_KEY</code>) and is never sent to the browser — safe for a public site. For local <code>npm run dev</code> there is no <code>/api</code>, so use <b>Local Ollama</b> while developing, or run <code>vercel dev</code>.</p>
           )}
 
           {config.provider === 'ollama' && <>
