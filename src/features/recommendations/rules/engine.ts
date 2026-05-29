@@ -4,7 +4,7 @@ import type { Garment, Category, DayForecast, WeatherSnapshot, TempBucket } from
 import { codeInfo, isRain, isSnow } from '../../../shared/lib/weatherCodes';
 import { bucketFor, SUITABLE } from '../../../shared/lib/temperature';
 import { COLOR_TIP, PALETTE, factorsFor, wantsOuter } from './weatherRules';
-import { pickColorCoordinated, outfitHarmony } from './colorCoordination';
+import { pickColorCoordinated, outfitHarmony, suggestColorFor } from './colorCoordination';
 import type { OutfitSession, PlanDay, TripPlan } from '../types';
 
 /** Infer the real slot from TYPE, falling back to stored category — robust to mis-tagging. */
@@ -70,7 +70,7 @@ function whyText(b: TempBucket, w: WeatherSnapshot, hasOuter: boolean, wantedOut
   return s;
 }
 
-function suggestion(chosen: Garment[], w: WeatherSnapshot, wantedOuter: boolean): string {
+function suggestion(chosen: Garment[], w: WeatherSnapshot, wantedOuter: boolean, harmony: number): string {
   const cats = chosen.map(effCat);
   if (!cats.includes('footwear')) return 'No footwear on your rail yet — add a pair so the look is complete.';
   if (wantedOuter && !cats.includes('outerwear')) return 'Cool/wet enough for a layer, but no suitable jacket on your rail — pack one.';
@@ -79,6 +79,10 @@ function suggestion(chosen: Garment[], w: WeatherSnapshot, wantedOuter: boolean)
   if (w.uv >= 6) return 'High UV — a cap and sunglasses are worth packing.';
   if (w.windSpeed >= 22) return 'Strong wind — a fitted windbreaker beats anything loose or flowing.';
   if (w.feelsLike >= 80) return 'Hot — the lightest, palest fabrics you own will help most.';
+  if (harmony < 50) {
+    const needed = suggestColorFor(chosen);
+    return `These colours clash a bit. Adding a ${needed} piece to your wardrobe would open up cleaner combos.`;
+  }
   return 'Set as-is. Adding one more top or bottom would widen the rotation for the trip.';
 }
 
@@ -118,7 +122,7 @@ export function recommendSession(w: WeatherSnapshot, session: string, emoji: str
     colors: COLOR_TIP[b],
     palette: PALETTE[b],
     factors: factorsFor(w),
-    suggestion: suggestion(chosen, w, wantedOuter),
+    suggestion: suggestion(chosen, w, wantedOuter, harmony),
     harmony: Math.round(harmony * 100),
   };
 }

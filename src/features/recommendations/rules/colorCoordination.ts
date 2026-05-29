@@ -75,6 +75,29 @@ export function outfitHarmony(items: Garment[]): number {
 }
 
 /**
+ * Suggest a color to add to the wardrobe that would improve harmony.
+ * Looks at what's clashing and suggests a neutral or complementary color.
+ */
+export function suggestColorFor(chosen: Garment[]): string {
+  const families = chosen.map(c => familyOf(c.color));
+  const hasWarm = families.includes('warm');
+  const hasCool = families.includes('cool');
+  const hasNeutral = families.includes('neutral');
+  const hasEarth = families.includes('earth');
+
+  // If warm + cool clash, suggest a neutral to bridge
+  if (hasWarm && hasCool) return 'neutral (black, white, grey, navy, or beige)';
+  // If all warm, suggest cool or neutral for variety
+  if (hasWarm && !hasCool && !hasNeutral) return 'neutral or cool-toned (navy, grey, olive)';
+  // If all cool, suggest warm or neutral
+  if (hasCool && !hasWarm && !hasNeutral) return 'neutral or warm-toned (tan, rust, cream)';
+  // If earth-heavy, suggest a neutral
+  if (hasEarth && !hasNeutral) return 'neutral (black, white, grey, or beige)';
+  // Default
+  return 'neutral (black, white, grey, or navy)';
+}
+
+/**
  * Pick the best color-matching item from a pool, given already-chosen items.
  * Falls back to the original pick if no good match found.
  * Uses soft scoring — doesn't enforce strict rules, just prefers harmony.
