@@ -74,7 +74,7 @@ export default function App() {
             <h1>Closet<span className="di">⟡</span>Compass</h1>
             <p>Photograph your wardrobe once. We read every garment, then dress you for the road — by city, by day, by the hour of light.</p>
           </div>
-          <div className="stamp"><b>Personal Stylist · Est. 2026</b><span>{stamp}</span></div>
+          <div className="stamp"><b>Personal Stylist</b><span>{stamp}</span></div>
         </header>
         <nav aria-label="Sections">
           {([['closet', '01', 'The Closet', wardrobe.length], ['forecast', '02', 'The Forecast', 0], ['trip', '03', 'The Trip', 0]] as const).map(([id, num, label, count]) => (
