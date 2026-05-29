@@ -1,0 +1,144 @@
+// Deterministic outfit engine. The engine ALWAYS decides the outfit; AI is only
+// used elsewhere to label garments or phrase explanations — never to choose here.
+import type { Garment, Category, DayForecast, WeatherSnapshot, TempBucket } from '../../../shared/types/domain';
+import { codeInfo, isRain, isSnow } from '../../../shared/lib/weatherCodes';
+import { bucketFor, SUITABLE } from '../../../shared/lib/temperature';
+import { COLOR_TIP, PALETTE, factorsFor, wantsOuter } from './weatherRules';
+import type { OutfitSession, PlanDay, TripPlan } from '../types';
+
+/** Infer the real slot from TYPE, falling back to stored category — robust to mis-tagging. */
+export function effCat(g: Garment): Category {
+  const t = (g.type || '').toLowerCase();
+  if (['jacket', 'blazer', 'coat', 'puffer', 'cardigan'].includes(t)) return 'outerwear';
+  if (['t-shirt', 'shirt', 'blouse', 'polo', 'sweater', 'hoodie'].includes(t)) return 'top';
+  if (['shorts', 'trousers', 'jeans', 'chinos', 'skirt', 'leggings'].includes(t)) return 'bottom';
+  if (['sneakers', 'boots', 'sandals', 'loafers'].includes(t)) return 'footwear';
+  if (t === 'dress') return 'dress';
+  if (['hat', 'beanie'].includes(t)) return 'headwear';
+  if (['scarf', 'gloves', 'accessory'].includes(t)) return 'accessory';
+  return g.category;
+}
+
+/** Round-robin chooser: least-used item first, so looks vary and repeat only when exhausted. */
+export class Rotator {
+  private used = new Map<string, number>();
+  pick(poolItems: Garment[]): Garment | null {
+    if (!poolItems.length) return null;
+    let best = poolItems[0], least = Infinity;
+    for (const g of poolItems) {
+      const u = this.used.get(g.id) || 0;
+      if (u < least) { least = u; best = g; }
+    }
+    this.used.set(best.id, least + 1);
+    return best;
+  }
+}
+
+interface Pools { tops: Garment[]; bottoms: Garment[]; outers: Garment[]; foots: Garment[]; }
+interface Rotators { top: Rotator; bottom: Rotator; outer: Rotator; foot: Rotator; }
+
+function buildPools(wardrobe: Garment[]): Pools {
+  const inCat = (c: Category) => wardrobe.filter(g => effCat(g) === c);
+  return {
+    tops: [...inCat('top'), ...inCat('dress')],
+    bottoms: inCat('bottom'),
+    outers: inCat('outerwear'),
+    foots: inCat('footwear'),
+  };
+}
+const suitable = (items: Garment[], b: TempBucket, relax = true) => {
+  const ok = items.filter(g => SUITABLE[b].includes(g.warmth));
+  return ok.length ? ok : (relax ? items : []);
+};
+
+function whyText(b: TempBucket, w: WeatherSnapshot, hasOuter: boolean, wantedOuter: boolean): string {
+  const sky = codeInfo(w.code)[0].toLowerCase();
+  const base: Record<TempBucket, string> = {
+    freezing: `<b>${w.feelsLike}°F</b> feels-like under ${sky} — full cover: warm base, insulating layer and a proper coat.`,
+    cold: `At <b>${w.feelsLike}°F</b> with ${sky}, layer up — a tee, a warm bottom and a jacket.`,
+    cool: `<b>${w.feelsLike}°F</b> and ${sky} is layering weather: tee plus a jacket you can shed as it warms.`,
+    mild: `A comfortable <b>${w.feelsLike}°F</b> and ${sky} — tee and trousers, a light layer optional.`,
+    warm: `<b>${w.feelsLike}°F</b> and ${sky} calls for a breathable tee and lighter bottoms; skip the jacket.`,
+    hot: `It's <b>${w.feelsLike}°F</b> with ${sky} — a loose tee and light trousers, nothing heavy.`,
+  };
+  let s = base[b];
+  if (hasOuter) s += ' The jacket gives you a layer to peel off as the day opens up.';
+  else if (wantedOuter) s += ' A light layer helps if the wind picks up.';
+  if (isRain(w.code) || w.precipProb >= 50) s += ' Rain is likely, so something water-resistant earns its place.';
+  if (isSnow(w.code)) s += ' Snow likely — keep your core warm and your feet dry.';
+  return s;
+}
+
+function suggestion(chosen: Garment[], w: WeatherSnapshot, wantedOuter: boolean): string {
+  const cats = chosen.map(effCat);
+  if (!cats.includes('footwear')) return 'No footwear on your rail yet — add a pair so the look is complete.';
+  if (wantedOuter && !cats.includes('outerwear')) return 'Cool/wet enough for a layer, but no suitable jacket on your rail — pack one.';
+  if (isSnow(w.code) && !chosen.some(g => g.type === 'boots')) return 'Snow likely — bring waterproof boots.';
+  if ((isRain(w.code) || w.precipProb >= 50) && !chosen.some(g => /coat|jacket|shell|puffer/.test(g.type))) return 'Add a packable rain shell — none of your outerwear reads as water-resistant.';
+  if (w.uv >= 6) return 'High UV — a cap and sunglasses are worth packing.';
+  if (w.windSpeed >= 22) return 'Strong wind — a fitted windbreaker beats anything loose or flowing.';
+  if (w.feelsLike >= 80) return 'Hot — the lightest, palest fabrics you own will help most.';
+  return 'Set as-is. Adding one more top or bottom would widen the rotation for the trip.';
+}
+
+/** Build a single session outfit from the wardrobe for one weather snapshot. */
+export function recommendSession(w: WeatherSnapshot, session: string, emoji: string, pools: Pools, rot: Rotators): OutfitSession {
+  const b = bucketFor(w.feelsLike);
+  const chosen: Garment[] = [];
+
+  const top = rot.top.pick(suitable(pools.tops, b));
+  if (top) chosen.push(top);
+  const isDress = top ? effCat(top) === 'dress' : false;
+  if (!isDress) {
+    const bottom = rot.bottom.pick(suitable(pools.bottoms, b));
+    if (bottom) chosen.push(bottom);
+  }
+  const wantedOuter = wantsOuter(w);
+  let hasOuter = false;
+  if (wantedOuter) {
+    const outer = rot.outer.pick(suitable(pools.outers, b, false)); // never force a hot-weather jacket
+    if (outer) { chosen.push(outer); hasOuter = true; }
+  }
+  const foot = rot.foot.pick(suitable(pools.foots, b));
+  if (foot) chosen.push(foot);
+
+  return {
+    session, emoji, temp: w.temp, feelsLike: w.feelsLike, code: w.code,
+    itemIds: chosen.map(g => g.id),
+    why: whyText(b, w, hasOuter, wantedOuter),
+    colors: COLOR_TIP[b],
+    palette: PALETTE[b],
+    factors: factorsFor(w),
+    suggestion: suggestion(chosen, w, wantedOuter),
+  };
+}
+
+export function planTrip(wardrobe: Garment[], days: DayForecast[], _from: string, to: string): TripPlan {
+  const pools = buildPools(wardrobe);
+  const rot: Rotators = { top: new Rotator(), bottom: new Rotator(), outer: new Rotator(), foot: new Rotator() };
+  const usedNames = new Set<string>();
+  const byId = new Map(wardrobe.map(g => [g.id, g] as const));
+
+  const planDays: PlanDay[] = days.map(day => ({
+    date: day.date,
+    label: day.label,
+    sessions: day.sessions.map(fs => {
+      const out = recommendSession(fs, fs.session, fs.emoji, pools, rot);
+      out.itemIds.forEach(id => { const g = byId.get(id); if (g) usedNames.add(g.name); });
+      return out;
+    }),
+  }));
+
+  const feels = days.flatMap(d => d.sessions.map(s => s.feelsLike));
+  const lo = Math.min(...feels), hi = Math.max(...feels);
+  const codes = days.flatMap(d => d.sessions.map(s => s.code));
+  const wet = codes.some(isRain), snow = codes.some(isSnow);
+  let mood = `${to} feels like ${lo}–${hi}°F across your dates.`;
+  if (snow) mood += ' Expect snow — pack for the cold end and layer up.';
+  else if (wet) mood += ' Rain is in the mix, so weatherproofing matters.';
+  else if (hi - lo > 18) mood += ' Cool mornings, warmer afternoons — a jacket you can shed is the move.';
+  else mood += ' Conditions are fairly steady — one solid capsule covers it.';
+
+  const packingList = [...new Set(usedNames)].slice(0, 7).concat(['comfortable footwear', 'a packable rain shell']);
+  return { overview: mood, packingList, days: planDays };
+}

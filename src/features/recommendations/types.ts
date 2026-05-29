@@ -1,0 +1,10 @@
+export interface OutfitSession {
+  session: string; emoji: string;
+  temp: number; feelsLike: number; code: number;
+  itemIds: string[];
+  why: string; colors: string; palette: string[];
+  factors: string[];
+  suggestion: string;
+}
+export interface PlanDay { date: string; label: string; sessions: OutfitSession[]; }
+export interface TripPlan { overview: string; packingList: string[]; days: PlanDay[]; }
