@@ -14,6 +14,8 @@ interface Props {
   config: DetectConfig;
   setConfig: (c: DetectConfig) => void;
   toast: (m: string) => void;
+  skinTone?: import('../../../shared/lib/skinTone').SkinTone | null;
+  onOpenSkinTone?: () => void;
 }
 const WARMTH_DOT: Record<Warmth, string> = { hot: '#CDE9DC', warm: '#CDE9DC', mild: '#CDE9DC', cool: '#CDE9DC', cold: '#CDE9DC' };
 const PRESETS: { name: string; base: string; model: string }[] = [
@@ -23,7 +25,7 @@ const PRESETS: { name: string; base: string; model: string }[] = [
   { name: 'Groq', base: 'https://api.groq.com/openai/v1', model: 'meta-llama/llama-4-scout-17b-16e-instruct' },
 ];
 
-export default function WardrobeManager({ wardrobe, setWardrobe, config, setConfig, toast }: Props) {
+export default function WardrobeManager({ wardrobe, setWardrobe, config, setConfig, toast, skinTone, onOpenSkinTone }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
@@ -89,6 +91,10 @@ export default function WardrobeManager({ wardrobe, setWardrobe, config, setConf
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           {wardrobe.length > 0 && <span className="garment-count">{wardrobe.length} item{wardrobe.length !== 1 ? 's' : ''}</span>}
           <button className="btn ghost" aria-expanded={showSettings} onClick={() => setShowSettings(s => !s)}>⚙ Detection</button>
+          <button className="btn ghost" onClick={onOpenSkinTone} title="Set skin tone for colour recommendations">
+            {skinTone ? <span className="skin-dot" style={{ background: skinTone.hex }} /> : <span>🎭</span>}
+            {skinTone ? `${skinTone.label} skin` : 'Skin tone'}
+          </button>
           <button className="btn" onClick={() => fileRef.current?.click()}>＋ Add garments</button>
         </div>
       </div>

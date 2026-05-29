@@ -85,13 +85,7 @@ export default function App() {
             <h1>Closet<span className="di">⟡</span>Compass</h1>
             <p>Photograph your wardrobe once. We read every garment, then dress you for the road — by city, by day, by the hour of light.</p>
           </div>
-          <div className="stamp">
-            <button className="skin-tone-btn" onClick={() => setShowSkinModal(true)} title="Set skin tone for colour recommendations">
-              {skinTone ? <span className="skin-dot" style={{ background: skinTone.hex }} /> : <span className="skin-dot-placeholder">🎭</span>}
-              <span>{skinTone ? `${skinTone.label} ${skinTone.undertone}` : 'Skin tone'}</span>
-            </button>
-            <b>Personal Stylist</b><span>{stamp}</span>
-          </div>
+          <div className="stamp"><b>Personal Stylist</b><span>{stamp}</span></div>
         </header>
         <nav aria-label="Sections">
           {([['closet', '01', 'The Closet', wardrobe.length], ['forecast', '02', 'The Forecast', 0], ['trip', '03', 'The Trip', 0]] as const).map(([id, num, label, count]) => (
@@ -101,7 +95,7 @@ export default function App() {
           ))}
         </nav>
         <main style={{ opacity: tabTransition ? 0 : 1, transform: tabTransition ? 'translateY(8px)' : 'none', transition: 'opacity .15s ease, transform .15s ease' }}>
-          <div style={{ display: tab === 'closet' ? 'block' : 'none' }}><WardrobeManager wardrobe={wardrobe} setWardrobe={setWardrobe} config={config} setConfig={setConfig} toast={toast} /></div>
+          <div style={{ display: tab === 'closet' ? 'block' : 'none' }}><WardrobeManager wardrobe={wardrobe} setWardrobe={setWardrobe} config={config} setConfig={setConfig} toast={toast} skinTone={skinTone} onOpenSkinTone={() => setShowSkinModal(true)} /></div>
           <div style={{ display: tab === 'forecast' ? 'block' : 'none' }}><WeatherDashboard weather={weather} setWeather={setWeather} onPickDestination={pickDestination} /></div>
           <div style={{ display: tab === 'trip' ? 'block' : 'none' }}><TripPlanner wardrobe={wardrobe} destination={destination} destCoords={destCoords} skinTone={skinTone} toast={toast} goToCloset={() => switchTab('closet')} /></div>
         </main>
