@@ -42,7 +42,7 @@ export default function TripPlanner({ wardrobe, destination, toast, goToCloset }
   const [progress, setProgress] = useState('');
 
   useEffect(() => { allTrips().then(setTrips).catch(() => {}); }, []);
-  useEffect(() => { if (destination && view === 'new') setLegs(prev => prev.map((l, i) => i === 0 ? { ...l, to: destination } : l)); }, [destination]);
+  useEffect(() => { if (destination) { setLegs(prev => prev.map((l, i) => i === 0 ? { ...l, to: destination } : l)); setView('new'); } }, [destination]);
 
   function addLeg() {
     const last = legs[legs.length - 1];
@@ -104,11 +104,11 @@ export default function TripPlanner({ wardrobe, destination, toast, goToCloset }
 
     const saved: SavedTrip = {
       id: 't' + Date.now() + Math.random().toString(36).slice(2, 7),
-      name: tripName || `${legs[0].from} → ${legs.map(l => l.to).join(' → ')}`,
+      name: tripName || `${legs[0]?.from || '?'} → ${legs.map(l => l.to || '?').join(' → ')}`,
       legs: built,
       created: Date.now(),
     };
-    await putTrip(saved);
+    try { await putTrip(saved); } catch { /* db error */ }
     setTrips(prev => [saved, ...prev]);
     setView({ trip: saved });
     setBuilding(false);
@@ -116,7 +116,7 @@ export default function TripPlanner({ wardrobe, destination, toast, goToCloset }
   }
 
   function removeTrip(id: string) {
-    deleteTrip(id);
+    deleteTrip(id).catch(() => {});
     setTrips(prev => prev.filter(t => t.id !== id));
     setView('list');
     toast('Trip removed');
@@ -128,13 +128,15 @@ export default function TripPlanner({ wardrobe, destination, toast, goToCloset }
   useEffect(() => {
     if (view === 'list' || view === 'new') return;
     const timer = setTimeout(() => {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry, i) => {
-          if (entry.isIntersecting) setTimeout(() => entry.target.classList.add('visible'), i * 50);
-        });
-      }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
-      document.querySelectorAll('.reveal-item').forEach(el => observer.observe(el));
-      return () => observer.disconnect();
+      try {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry, i) => {
+            if (entry.isIntersecting) setTimeout(() => entry.target.classList.add('visible'), i * 50);
+          });
+        }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+        document.querySelectorAll('.reveal-item').forEach(el => observer.observe(el));
+        return () => observer.disconnect();
+      } catch { /* observer not supported */ }
     }, 100);
     return () => clearTimeout(timer);
   }, [view]);
@@ -161,23 +163,26 @@ export default function TripPlanner({ wardrobe, destination, toast, goToCloset }
         ) : (
           <div className="trip-list">
             {trips.map((t, i) => {
-              const allFeels = t.legs.filter(l => l.plan).flatMap(l => l.days!.flatMap(d => d.sessions.map(s => s.feelsLike)));
+              const legs = t.legs || [];
+              const allFeels = legs.filter(l => l.plan && l.days).flatMap(l => l.days!.flatMap(d => d.sessions.map(s => s.feelsLike)));
               const hi = allFeels.length ? Math.max(...allFeels) : 0;
               const lo = allFeels.length ? Math.min(...allFeels) : 0;
-              const totalItems = t.legs.reduce((n, l) => n + (l.plan?.packItems.length || 0), 0);
+              const totalItems = legs.reduce((n, l) => n + (l.plan?.packItems.length || 0), 0);
+              const firstStart = legs[0]?.start || iso(today);
+              const lastEnd = legs[legs.length - 1]?.end || firstStart;
               return (
                 <div className="trip-card reveal-item" key={t.id} style={{ animationDelay: `${i * .06}s` }} onClick={() => setView({ trip: t })}>
                   <div className="trip-card-head">
-                    <div className="trip-route">{t.name}</div>
+                    <div className="trip-route">{t.name || 'Untitled trip'}</div>
                     <button className="trip-del" onClick={e => { e.stopPropagation(); removeTrip(t.id); }} aria-label="Remove trip">✕</button>
                   </div>
                   <div className="trip-legs-preview">
-                    {t.legs.map((l, j) => (
+                    {legs.map((l, j) => (
                       <span key={j} className="trip-leg-tag">{l.from} → {l.to}</span>
                     ))}
                   </div>
                   <div className="trip-dates">
-                    {t.legs.length} leg{t.legs.length !== 1 ? 's' : ''} · {new Date(t.legs[0].start + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – {new Date(t.legs[t.legs.length - 1].end + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    {legs.length} leg{legs.length !== 1 ? 's' : ''} · {new Date(firstStart + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – {new Date(lastEnd + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                   </div>
                   <div className="trip-summary">
                     {allFeels.length > 0 && <>{lo}–{hi}°F · </>}
@@ -239,21 +244,22 @@ export default function TripPlanner({ wardrobe, destination, toast, goToCloset }
 
   // ── Trip detail ──
   const active = view.trip;
+  const aLegs = active.legs || [];
 
   return (
     <section className="view" aria-labelledby="trip-h">
       <div className="sec-head">
         <div>
           <div className="kicker">Section Three</div>
-          <h2 id="trip-h">{active.name}</h2>
-          <p>{active.legs.length} leg{active.legs.length !== 1 ? 's' : ''} · {new Date(active.legs[0].start + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – {new Date(active.legs[active.legs.length - 1].end + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+          <h2 id="trip-h">{active.name || 'Untitled trip'}</h2>
+          <p>{aLegs.length} leg{aLegs.length !== 1 ? 's' : ''} · {new Date((aLegs[0]?.start || iso(today)) + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – {new Date((aLegs[aLegs.length - 1]?.end || iso(today)) + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn ghost" onClick={() => setView('list')}>← All trips</button>
         </div>
       </div>
 
-      {active.legs.map((leg, li) => (
+      {aLegs.map((leg, li) => (
         <div key={leg.id} className="leg-section">
           <div className="leg-divider">
             <span className="leg-badge">Leg {li + 1}</span>
