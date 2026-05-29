@@ -2,6 +2,7 @@
 // Groups colors into families and defines which families pair well.
 
 import type { Garment } from '../../../shared/types/domain';
+import { skinFlatteryScore, type SkinTone } from '../../../shared/lib/skinTone';
 
 /** Color families — each named color belongs to one. */
 type Family = 'neutral' | 'earth' | 'warm' | 'cool' | 'pastel' | 'bold';
@@ -106,6 +107,7 @@ export function pickColorCoordinated(
   pool: Garment[],
   chosen: Garment[],
   fallback?: Garment,
+  skinTone?: SkinTone | null,
 ): Garment | null {
   if (!pool.length) return null;
   if (!chosen.length) return fallback || pool[0];
@@ -120,6 +122,11 @@ export function pickColorCoordinated(
       score += harmonyScore(candidate, c);
     }
     score /= chosen.length; // average harmony with chosen items
+
+    // Boost score if colour flatters skin tone
+    if (skinTone) {
+      score = score * 0.7 + skinFlatteryScore(candidate.color, skinTone.undertone) * 0.3;
+    }
 
     // Add small random factor so outfits aren't always identical
     score += Math.random() * 0.08;

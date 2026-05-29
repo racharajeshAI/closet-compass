@@ -6,6 +6,7 @@ import { bucketFor, SUITABLE } from '../../../shared/lib/temperature';
 import { COLOR_TIP, PALETTE, factorsFor, wantsOuter } from './weatherRules';
 import { pickColorCoordinated, outfitHarmony, suggestColorFor } from './colorCoordination';
 import type { OutfitSession, PlanDay, TripPlan, PackItem } from '../types';
+import type { SkinTone } from '../../../shared/lib/skinTone';
 
 /** Infer the real slot from TYPE, falling back to stored category — robust to mis-tagging. */
 export function effCat(g: Garment): Category {
@@ -91,7 +92,7 @@ function suggestion(chosen: Garment[], w: WeatherSnapshot, wantedOuter: boolean,
 }
 
 /** Build a single session outfit from the wardrobe for one weather snapshot. */
-export function recommendSession(w: WeatherSnapshot, session: string, emoji: string, pools: Pools, rot: Rotators): OutfitSession {
+export function recommendSession(w: WeatherSnapshot, session: string, emoji: string, pools: Pools, rot: Rotators, skinTone?: SkinTone | null): OutfitSession {
   const b = bucketFor(w.feelsLike);
   const chosen: Garment[] = [];
 
@@ -102,19 +103,19 @@ export function recommendSession(w: WeatherSnapshot, session: string, emoji: str
   if (!isDress) {
     // Color-coordinate bottom with chosen top
     const bottomPool = suitable(pools.bottoms, b);
-    const bottom = pickColorCoordinated(bottomPool, chosen, rot.bottom.pick(bottomPool));
+    const bottom = pickColorCoordinated(bottomPool, chosen, rot.bottom.pick(bottomPool), skinTone);
     if (bottom) { chosen.push(bottom); rot.bottom.pick([bottom]); } // mark as used
   }
   const wantedOuter = wantsOuter(w);
   let hasOuter = false;
   if (wantedOuter) {
     const outerPool = suitable(pools.outers, b, false);
-    const outer = pickColorCoordinated(outerPool, chosen, rot.outer.pick(outerPool));
+    const outer = pickColorCoordinated(outerPool, chosen, rot.outer.pick(outerPool), skinTone);
     if (outer) { chosen.push(outer); hasOuter = true; rot.outer.pick([outer]); }
   }
   // Color-coordinate footwear with the full outfit
   const footPool = suitable(pools.foots, b);
-  const foot = pickColorCoordinated(footPool, chosen, rot.foot.pick(footPool));
+  const foot = pickColorCoordinated(footPool, chosen, rot.foot.pick(footPool), skinTone);
   if (foot) { chosen.push(foot); rot.foot.pick([foot]); }
 
   const harmony = outfitHarmony(chosen);
@@ -144,7 +145,7 @@ export function recommendSession(w: WeatherSnapshot, session: string, emoji: str
   };
 }
 
-export function planTrip(wardrobe: Garment[], days: DayForecast[], _from: string, to: string): TripPlan {
+export function planTrip(wardrobe: Garment[], days: DayForecast[], _from: string, to: string, skinTone?: SkinTone | null): TripPlan {
   const pools = buildPools(wardrobe);
   const rot: Rotators = { top: new Rotator(), bottom: new Rotator(), outer: new Rotator(), foot: new Rotator() };
   const usedNames = new Set<string>();
@@ -157,7 +158,7 @@ export function planTrip(wardrobe: Garment[], days: DayForecast[], _from: string
     date: day.date,
     label: day.label,
     sessions: day.sessions.map(fs => {
-      const out = recommendSession(fs, fs.session, fs.emoji, pools, rot);
+      const out = recommendSession(fs, fs.session, fs.emoji, pools, rot, skinTone);
       out.itemIds.forEach(id => {
         const g = byId.get(id);
         if (g) usedNames.add(g.name);

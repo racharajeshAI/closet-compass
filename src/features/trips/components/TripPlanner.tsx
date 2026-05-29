@@ -7,11 +7,13 @@ import { fetchForecast, toDays, isoDate } from '../../weather/services/weatherSe
 import { planTrip } from '../../recommendations/rules/engine';
 import type { TripPlan } from '../../recommendations/types';
 import type { SavedTrip, TripLeg } from '../../../shared/storage/tripsDb';
+import type { SkinTone } from '../../../shared/lib/skinTone';
 import { allTrips, putTrip, deleteTrip } from '../../../shared/storage/wardrobeDb';
 
 interface Props {
   wardrobe: Garment[];
   destination: string | null;
+  skinTone?: SkinTone | null;
   toast: (m: string) => void;
   goToCloset: () => void;
 }
@@ -33,7 +35,7 @@ function emptyLeg(i: number): TripLeg {
   };
 }
 
-export default function TripPlanner({ wardrobe, destination, toast, goToCloset }: Props) {
+export default function TripPlanner({ wardrobe, destination, skinTone, toast, goToCloset }: Props) {
   const [trips, setTrips] = useState<SavedTrip[]>([]);
   const [view, setView] = useState<View>('list');
   const [tripName, setTripName] = useState('');
@@ -95,7 +97,7 @@ export default function TripPlanner({ wardrobe, destination, toast, goToCloset }
 
       if (fc) {
         const days = toDays(fc);
-        const plan = planTrip(wardrobe, days, leg.from, leg.to);
+        const plan = planTrip(wardrobe, days, leg.from, leg.to, skinTone);
         built.push({ ...leg, plan, days, note });
       } else {
         built.push({ ...leg, note });
