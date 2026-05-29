@@ -56,7 +56,10 @@ export function looksLikeVisionModel(name: string): boolean {
   return VISION_HINTS.some(h => n.includes(h));
 }
 
-const PROMPT = `You are a precise wardrobe cataloguer. Identify the single clothing item in this image, noting whether it is worn on the upper body, lower body, feet, etc. Reply with ONLY a JSON object, no prose:
+const PROMPT = `You are a precise wardrobe cataloguer. Identify ALL visible clothing items in this image — tops, bottoms, outerwear, footwear, accessories — each as a separate entry. Reply with ONLY a JSON array, no prose:
+[{"name":"short label","type":"one of: t-shirt,shirt,blouse,polo,sweater,hoodie,cardigan,jacket,blazer,coat,puffer,dress,shorts,trousers,jeans,chinos,skirt,leggings,sneakers,boots,sandals,loafers,hat,beanie,scarf,gloves","category":"one of: top,bottom,outerwear,footwear,headwear,accessory,dress","color":"primary colour","pattern":"one of: solid,striped,plaid,checked,printed,floral,graphic,denim,knit","warmth":"one of: hot,warm,mild,cool,cold","formality":"one of: loungewear,casual,smart-casual,formal","confidence":0.0}]`;
+
+const SINGLE_PROMPT = `You are a precise wardrobe cataloguer. Identify the single clothing item in this image. Reply with ONLY a JSON object, no prose:
 {"name":"short label","type":"one of: t-shirt,shirt,blouse,polo,sweater,hoodie,cardigan,jacket,blazer,coat,puffer,dress,shorts,trousers,jeans,chinos,skirt,leggings,sneakers,boots,sandals,loafers,hat,beanie,scarf,gloves","category":"one of: top,bottom,outerwear,footwear,headwear,accessory,dress","color":"primary colour","pattern":"one of: solid,striped,plaid,checked,printed,floral,graphic,denim,knit","warmth":"one of: hot,warm,mild,cool,cold","formality":"one of: loungewear,casual,smart-casual,formal","confidence":0.0}`;
 
 async function detectOllama(dataUrl: string, cfg: DetectConfig) {
@@ -75,7 +78,8 @@ async function detectOllama(dataUrl: string, cfg: DetectConfig) {
     throw new Error(`Ollama ${res.status}: ${t.slice(0, 120)}`);
   }
   const d = await res.json();
-  return JSON.parse(String(d?.message?.content ?? d?.response ?? '').replace(/```json|```/g, '').trim());
+  const raw = String(d?.message?.content ?? d?.response ?? '').replace(/```json|```/g, '').trim();
+  try { const p = JSON.parse(raw); return Array.isArray(p) ? p : [p]; } catch { return [JSON.parse(raw)]; }
 }
 
 async function detectAnthropic(dataUrl: string, cfg: DetectConfig) {
@@ -97,7 +101,8 @@ async function detectAnthropic(dataUrl: string, cfg: DetectConfig) {
   if (!res.ok) throw new Error('Anthropic ' + res.status + ' — check your API key (dev-only mode)');
   const d = await res.json();
   const txt = (d.content || []).filter((c: any) => c.type === 'text').map((c: any) => c.text).join('');
-  return JSON.parse(txt.replace(/```json|```/g, '').trim());
+  const raw = txt.replace(/```json|```/g, '').trim();
+  try { const p = JSON.parse(raw); return Array.isArray(p) ? p : [p]; } catch { return [JSON.parse(raw)]; }
 }
 
 async function detectOpenAI(dataUrl: string, cfg: DetectConfig) {
@@ -120,7 +125,8 @@ async function detectOpenAI(dataUrl: string, cfg: DetectConfig) {
     throw new Error(`API ${res.status}: ${t.slice(0, 140)}`);
   }
   const d = await res.json();
-  return JSON.parse(String(d?.choices?.[0]?.message?.content ?? '').replace(/```json|```/g, '').trim());
+  const raw = String(d?.choices?.[0]?.message?.content ?? '').replace(/```json|```/g, '').trim();
+  try { const p = JSON.parse(raw); return Array.isArray(p) ? p : [p]; } catch { return [JSON.parse(raw)]; }
 }
 
 export async function testOllama(cfg: DetectConfig): Promise<{ ok: boolean; msg: string }> {
@@ -162,30 +168,35 @@ export interface DetectResult {
 const WARMTHS: Warmth[] = ['hot', 'warm', 'mild', 'cool', 'cold'];
 const CATS: Category[] = ['top', 'bottom', 'outerwear', 'footwear', 'headwear', 'accessory', 'dress'];
 
-/** Always returns a usable result. Validates AI output; falls back to colour + defaults. */
-export async function detectGarment(dataUrl: string, cfg: DetectConfig): Promise<DetectResult> {
-  const color = await extractColor(dataUrl);
-  let ai: any = null;
-  let error: string | undefined;
-  if (cfg.provider !== 'off') {
-    try {
-      ai = cfg.provider === 'backend' ? await detectBackend(dataUrl)
-        : cfg.provider === 'ollama' ? await detectOllama(dataUrl, cfg)
-        : cfg.provider === 'openai' ? await detectOpenAI(dataUrl, cfg)
-        : await detectAnthropic(dataUrl, cfg);
-    } catch (e: any) { error = e?.message || 'detection failed'; }
-  }
-  // validate AI output against known enums; ignore anything off-schema
+function validateOne(ai: any, fallbackColor: { name: string; hex: string }): DetectResult {
   const warmth: Warmth = WARMTHS.includes(ai?.warmth) ? ai.warmth : 'mild';
   const category: Category = CATS.includes(ai?.category) ? ai.category : 'top';
   const conf = typeof ai?.confidence === 'number' ? Math.max(0, Math.min(1, ai.confidence)) : (ai ? 0.6 : undefined);
   return {
-    name: typeof ai?.name === 'string' ? ai.name : `${color.name} item`,
+    name: typeof ai?.name === 'string' ? ai.name : `${fallbackColor.name} item`,
     type: typeof ai?.type === 'string' ? ai.type : 'unknown',
-    category, color: typeof ai?.color === 'string' ? ai.color : color.name,
-    hex: color.hex,
+    category, color: typeof ai?.color === 'string' ? ai.color : fallbackColor.name,
+    hex: fallbackColor.hex,
     pattern: typeof ai?.pattern === 'string' ? ai.pattern : 'solid',
     warmth, formality: typeof ai?.formality === 'string' ? ai.formality : 'casual',
-    aiConfidence: conf, aiUsed: !!ai, error,
+    aiConfidence: conf, aiUsed: !!ai,
   };
+}
+
+/** Always returns usable results. Validates AI output; falls back to colour + defaults. */
+export async function detectGarment(dataUrl: string, cfg: DetectConfig): Promise<DetectResult[]> {
+  const color = await extractColor(dataUrl);
+  let aiItems: any[] = [];
+  let error: string | undefined;
+  if (cfg.provider !== 'off') {
+    try {
+      const raw = cfg.provider === 'backend' ? await detectBackend(dataUrl)
+        : cfg.provider === 'ollama' ? await detectOllama(dataUrl, cfg)
+        : cfg.provider === 'openai' ? await detectOpenAI(dataUrl, cfg)
+        : await detectAnthropic(dataUrl, cfg);
+      aiItems = Array.isArray(raw) ? raw : [raw];
+    } catch (e: any) { error = e?.message || 'detection failed'; }
+  }
+  if (aiItems.length === 0) aiItems = [null]; // at least one fallback
+  return aiItems.map(ai => ({ ...validateOne(ai, color), error }));
 }

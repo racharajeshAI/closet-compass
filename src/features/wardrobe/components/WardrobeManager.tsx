@@ -36,21 +36,27 @@ export default function WardrobeManager({ wardrobe, setWardrobe, config, setConf
     for (const f of files) {
       const v = validateImageFile(f);
       if (!v.ok) { toast(v.reason || 'Unsupported file'); continue; }
-      const id = 'c' + Date.now() + Math.random().toString(36).slice(2, 7);
       let image: string;
       try { image = await compressImage(f); } catch { toast('Could not read that image'); continue; }
-      // Check for duplicate image
       const duplicate = wardrobe.find(g => g.image === image);
       if (duplicate) { toast(`Already in your closet — that's a ${duplicate.name}`); continue; }
-      const placeholder: Garment = { id, image, name: 'Reading…', type: 'unknown', category: 'top', color: '', hex: '#ddd', pattern: 'solid', warmth: 'mild', formality: 'casual', created: Date.now() };
+      const placeholderId = 'c' + Date.now() + Math.random().toString(36).slice(2, 7);
+      const placeholder: Garment = { id: placeholderId, image, name: 'Reading…', type: 'unknown', category: 'top', color: '', hex: '#ddd', pattern: 'solid', warmth: 'mild', formality: 'casual', created: Date.now() };
       setWardrobe(w => [placeholder, ...w]);
-      mark(id, true);
-      const r = await detectGarment(image, config);
-      const item: Garment = { ...placeholder, name: r.name, type: r.type, category: r.category, color: r.color, hex: r.hex, pattern: r.pattern, warmth: r.warmth, formality: r.formality, aiConfidence: r.aiConfidence };
-      setWardrobe(w => w.map(g => (g.id === id ? item : g)));
-      mark(id, false);
-      await putGarment(item);
-      if (r.error && !warned) { toast(r.error); warned = true; }
+      mark(placeholderId, true);
+      const results = await detectGarment(image, config);
+      mark(placeholderId, false);
+      const items: Garment[] = results.map((r, i) => ({
+        id: i === 0 ? placeholderId : 'c' + Date.now() + Math.random().toString(36).slice(2, 7) + i,
+        image, name: r.name, type: r.type, category: r.category,
+        color: r.color, hex: r.hex, pattern: r.pattern, warmth: r.warmth,
+        formality: r.formality, aiConfidence: r.aiConfidence, created: Date.now(),
+      }));
+      setWardrobe(w => [...items.slice(1), ...w.map(g => (g.id === placeholderId ? items[0] : g))]);
+      for (const item of items) await putGarment(item);
+      const err = results.find(r => r.error);
+      if (err?.error && !warned) { toast(err.error); warned = true; }
+      if (items.length > 1) toast(`Found ${items.length} items in that photo`);
     }
   }
   async function patch(id: string, field: keyof Garment, value: string) {

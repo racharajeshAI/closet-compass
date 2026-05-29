@@ -7,8 +7,8 @@
 // The browser POSTs { image: <dataURL> } here; we add the key server-side,
 // call the OpenAI-compatible vision endpoint, and return the parsed garment JSON.
 
-const PROMPT = `You are a precise wardrobe cataloguer. Identify the single clothing item in this image, noting whether it is worn on the upper body, lower body, feet, etc. Reply with ONLY a JSON object, no prose:
-{"name":"short label","type":"one of: t-shirt,shirt,blouse,polo,sweater,hoodie,cardigan,jacket,blazer,coat,puffer,dress,shorts,trousers,jeans,chinos,skirt,leggings,sneakers,boots,sandals,loafers,hat,beanie,scarf,gloves","category":"one of: top,bottom,outerwear,footwear,headwear,accessory,dress","color":"primary colour","pattern":"one of: solid,striped,plaid,checked,printed,floral,graphic,denim,knit","warmth":"one of: hot,warm,mild,cool,cold","formality":"one of: loungewear,casual,smart-casual,formal","confidence":0.0}`;
+const PROMPT = `You are a precise wardrobe cataloguer. Identify ALL visible clothing items in this image — tops, bottoms, outerwear, footwear, accessories — each as a separate entry. Reply with ONLY a JSON array, no prose:
+[{"name":"short label","type":"one of: t-shirt,shirt,blouse,polo,sweater,hoodie,cardigan,jacket,blazer,coat,puffer,dress,shorts,trousers,jeans,chinos,skirt,leggings,sneakers,boots,sandals,loafers,hat,beanie,scarf,gloves","category":"one of: top,bottom,outerwear,footwear,headwear,accessory,dress","color":"primary colour","pattern":"one of: solid,striped,plaid,checked,printed,floral,graphic,denim,knit","warmth":"one of: hot,warm,mild,cool,cold","formality":"one of: loungewear,casual,smart-casual,formal","confidence":0.0}]`;
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
@@ -49,8 +49,11 @@ export default async function handler(req: any, res: any) {
     }
     const data = await upstream.json();
     const content = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
-    const parsed = JSON.parse(String(content).replace(/```json|```/g, '').trim());
-    res.status(200).json(parsed);
+    const raw = String(content).replace(/```json|```/g, '').trim();
+    let parsed;
+    try { parsed = JSON.parse(raw); } catch { parsed = raw; }
+    const items = Array.isArray(parsed) ? parsed : [parsed];
+    res.status(200).json(items);
   } catch (e: any) {
     res.status(500).json({ error: (e && e.message) || 'analyze failed' });
   }
