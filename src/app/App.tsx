@@ -31,7 +31,7 @@ export default function App() {
     }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
     document.querySelectorAll('.reveal-item').forEach(el => observer.observe(el));
     return () => observer.disconnect();
-  }, [tab]);
+  }, [tab, wardrobe, weather]);
 
   // Magnetic button effect
   useEffect(() => {
