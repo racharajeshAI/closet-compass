@@ -89,7 +89,6 @@ export default function WardrobeManager({ wardrobe, setWardrobe, config, setConf
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           {wardrobe.length > 0 && <span className="garment-count">{wardrobe.length} item{wardrobe.length !== 1 ? 's' : ''}</span>}
           <button className="btn ghost" aria-expanded={showSettings} onClick={() => setShowSettings(s => !s)}>⚙ Detection</button>
-          <button className="btn ghost" onClick={() => cameraRef.current?.click()} aria-label="Take a photo">📷 Snap</button>
           <button className="btn" onClick={() => fileRef.current?.click()}>＋ Add garments</button>
         </div>
       </div>
