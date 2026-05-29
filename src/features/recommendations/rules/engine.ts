@@ -33,6 +33,10 @@ export class Rotator {
     this.used.set(best.id, least + 1);
     return best;
   }
+  /** Get usage count for a garment id. */
+  count(id: string): number { return this.used.get(id) || 0; }
+  /** Get all usage counts. */
+  allCounts(): Map<string, number> { return this.used; }
 }
 
 interface Pools { tops: Garment[]; bottoms: Garment[]; outers: Garment[]; foots: Garment[]; }
@@ -115,6 +119,18 @@ export function recommendSession(w: WeatherSnapshot, session: string, emoji: str
 
   const harmony = outfitHarmony(chosen);
 
+  // Track reuse — items appearing 3+ times across the trip
+  const reuse: { id: string; name: string; count: number }[] = [];
+  for (const g of chosen) {
+    const count = [
+      rot.top.count(g.id),
+      rot.bottom.count(g.id),
+      rot.outer.count(g.id),
+      rot.foot.count(g.id),
+    ].reduce((a, b) => a + b, 0);
+    if (count >= 3) reuse.push({ id: g.id, name: g.name, count });
+  }
+
   return {
     session, emoji, temp: w.temp, feelsLike: w.feelsLike, code: w.code,
     itemIds: chosen.map(g => g.id),
@@ -124,6 +140,7 @@ export function recommendSession(w: WeatherSnapshot, session: string, emoji: str
     factors: factorsFor(w),
     suggestion: suggestion(chosen, w, wantedOuter, harmony),
     harmony: Math.round(harmony * 100),
+    reuse: reuse.length ? reuse : undefined,
   };
 }
 

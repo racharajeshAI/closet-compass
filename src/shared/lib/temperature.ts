@@ -2,12 +2,12 @@ import type { TempBucket, Warmth } from '../types/domain';
 
 export function tempColor(t: number): string {
   if (t == null) return '#9a8f7a';
-  if (t < 32) return '#3f5d8f';
-  if (t < 46) return '#4a6f8f';
-  if (t < 60) return '#5A7E94';
-  if (t < 72) return '#6E7C5B';
-  if (t < 82) return '#C29B45';
-  return '#BD5B3D';
+  if (t < 32) return '#7BA3B8';  // pastel blue
+  if (t < 46) return '#8AB5C4';  // soft teal
+  if (t < 60) return '#8FA87A';  // sage
+  if (t < 72) return '#A8B88A';  // light sage
+  if (t < 82) return '#D4A85B';  // soft gold
+  return '#C4796B';              // pastel clay
 }
 
 /** Six-level bucket on the feels-like temperature (°F). */
