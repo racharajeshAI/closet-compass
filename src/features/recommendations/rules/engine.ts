@@ -5,7 +5,7 @@ import { codeInfo, isRain, isSnow } from '../../../shared/lib/weatherCodes';
 import { bucketFor, SUITABLE } from '../../../shared/lib/temperature';
 import { COLOR_TIP, PALETTE, factorsFor, wantsOuter } from './weatherRules';
 import { pickColorCoordinated, outfitHarmony, suggestColorFor } from './colorCoordination';
-import type { OutfitSession, PlanDay, TripPlan } from '../types';
+import type { OutfitSession, PlanDay, TripPlan, PackItem } from '../types';
 
 /** Infer the real slot from TYPE, falling back to stored category — robust to mis-tagging. */
 export function effCat(g: Garment): Category {

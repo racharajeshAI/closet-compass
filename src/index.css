@@ -195,6 +195,19 @@ nav{display:flex;gap:6px;margin:22px 0 6px;flex-wrap:wrap;animation:tabRowIn .5s
 .chip:hover{transform:translateY(-2px);border-color:var(--sage);box-shadow:0 3px 10px rgba(0,0,0,.04)}
 @keyframes chipIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 
+/* Trip list */
+.trip-list{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:22px}
+.trip-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;cursor:pointer;transition:.25s cubic-bezier(.2,.7,.2,1);position:relative;overflow:hidden}
+.trip-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);border-color:var(--sage)}
+.trip-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.trip-route{font-family:"Fraunces";font-weight:700;font-size:19px;letter-spacing:-.01em}
+.trip-del{width:28px;height:28px;border-radius:50%;border:none;background:transparent;color:var(--ink-soft);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:.2s;opacity:0}
+.trip-card:hover .trip-del{opacity:1}
+.trip-del:hover{background:rgba(0,0,0,.06);color:var(--ink)}
+.trip-dates{font-size:13px;color:var(--ink-soft);margin-top:4px}
+.trip-summary{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--ink-soft);margin-top:10px;flex-wrap:wrap}
+.trip-preview{font-size:12.5px;color:var(--ink-soft);margin-top:10px;line-height:1.5;opacity:.8}
+
 .day{margin-top:30px}
 .day .dhead{display:flex;align-items:baseline;gap:14px;border-bottom:1.5px solid var(--line);padding-bottom:10px;margin-bottom:18px}
 .day .dhead h3{font-family:"Fraunces";font-weight:600;font-size:24px}
