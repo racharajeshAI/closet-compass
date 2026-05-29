@@ -35,14 +35,14 @@ export default function WeatherDashboard({ weather, setWeather, onPickDestinatio
         <label className="sr-only" htmlFor="wsearch">Search a state</label>
         <input id="wsearch" className="wsearch" placeholder="Search a state…" value={query} onChange={e => setQuery(e.target.value)} />
       </div>
-      {loading && <div className="loader" role="status"><span className="spin" aria-hidden="true" />Gathering skies over fifty capitals…</div>}
+      {loading && <div className="wgrid" style={{ marginTop: 6 }}>{Array.from({ length: 12 }).map((_, i) => <div key={i} className="skeleton" style={{ height: 120, borderRadius: 14 }} />)}</div>}
       {error && <div className="note" role="alert">{error}</div>}
       <ul className="wgrid" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-        {shown.map(s => {
+        {shown.map((s, idx) => {
           const w = weather[s.name]; if (!w) return null;
           const [label, emoji] = codeInfo(w.code); const col = tempColor(w.temp);
           return (
-            <li key={s.name}>
+            <li key={s.name} className={'reveal-item stagger-' + Math.min(idx + 1, 12)}>
               <button className="wcard" onClick={() => onPickDestination(s.name)} aria-label={`${s.name}, ${w.temp} degrees, ${label}. Set as destination.`}>
                 <span className="bar" style={{ background: col }} aria-hidden="true" />
                 <span className="st">{s.name}</span><span className="city">{s.city}</span>

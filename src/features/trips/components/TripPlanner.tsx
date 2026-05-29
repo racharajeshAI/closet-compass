@@ -65,11 +65,11 @@ export default function TripPlanner({ wardrobe, destination, toast, goToCloset }
           <div className="field full"><button className="btn" style={{ width: '100%', justifyContent: 'center' }} disabled={loading} onClick={run}>{loading ? 'Reading the skies…' : '⟡ Style my trip'}</button></div>
         </div>
       </div>
-      {loading && <div className="loader" role="status"><span className="spin" aria-hidden="true" />Checking {to}'s forecast and opening your closet…</div>}
+      {loading && <div style={{ marginTop: 26 }}><div className="skeleton" style={{ height: 80, borderRadius: 14, marginBottom: 16 }} /><div className="skeleton" style={{ height: 60, borderRadius: 14, marginBottom: 16 }} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 18 }}>{Array.from({ length: 3 }).map((_, i) => <div key={i} className="skeleton" style={{ height: 220, borderRadius: 18 }} />)}</div></div>}
       {plan && (
         <>
           <div className="overview"><div className="ov-k">{from} → {to}</div><p>{plan.overview}</p></div>
-          {plan.packingList.length > 0 && <div className="pack"><h4>The packing list</h4><div className="chips">{plan.packingList.map((p, i) => <span className="chip" key={i}>{p}</span>)}</div></div>}
+          {plan.packingList.length > 0 && <div className="pack"><h4>The packing list</h4><div className="chips">{plan.packingList.map((p, i) => <span className="chip" key={i} style={{ animationDelay: `${i * .06}s` }}>{p}</span>)}</div></div>}
           {days.map(day => {
             const pd = plan.days.find(x => x.date === day.date);
             return (
@@ -81,7 +81,7 @@ export default function TripPlanner({ wardrobe, destination, toast, goToCloset }
                     const [label, emoji] = codeInfo(fs.code); const col = tempColor(fs.feelsLike);
                     const items = (ps?.itemIds || []).map(byId).filter(Boolean) as Garment[];
                     return (
-                      <div className="ses" key={fs.session}>
+                      <div className="ses reveal-item" key={fs.session} style={{ animationDelay: `${(day.sessions.indexOf(fs)) * .1}s` }}>
                         <div className="top" style={{ background: col }}>
                           <div className="s-name">{fs.emoji} {fs.session}</div>
                           <div className="s-tmp"><b>{fs.feelsLike}°</b><span>{emoji} {label}</span></div>

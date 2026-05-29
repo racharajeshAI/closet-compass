@@ -17,15 +17,57 @@ export default function App() {
   const [destination, setDestination] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState('');
   const [toastOn, setToastOn] = useState(false);
+  const [tabTransition, setTabTransition] = useState(false);
   useEffect(() => { allGarments().then(setWardrobe).catch(() => {}); }, []);
+
+  // Stagger reveal observer
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 50);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+    document.querySelectorAll('.reveal-item').forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, [tab]);
+
+  // Magnetic button effect
+  useEffect(() => {
+    const btns = document.querySelectorAll('.btn');
+    const handler = (e: Event) => {
+      const me = e as MouseEvent;
+      const btn = me.currentTarget as HTMLElement;
+      const rect = btn.getBoundingClientRect();
+      const x = ((me.clientX - rect.left) / rect.width) * 100;
+      const y = ((me.clientY - rect.top) / rect.height) * 100;
+      btn.style.setProperty('--mx', x + '%');
+      btn.style.setProperty('--my', y + '%');
+    };
+    btns.forEach(b => b.addEventListener('mousemove', handler));
+    return () => btns.forEach(b => b.removeEventListener('mousemove', handler));
+  }, [tab]);
 
   let timer: ReturnType<typeof setTimeout>;
   function toast(m: string) { setToastMsg(m); setToastOn(true); clearTimeout(timer); timer = setTimeout(() => setToastOn(false), 2600); }
-  function pickDestination(state: string) { setDestination(state); setTab('trip'); toast(`${state} set as destination`); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function pickDestination(state: string) { setDestination(state); switchTab('trip'); toast(`${state} set as destination`); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+  function switchTab(next: Tab) {
+    if (next === tab) return;
+    setTabTransition(true);
+    setTimeout(() => {
+      setTab(next);
+      setTabTransition(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 150);
+  }
+
   const stamp = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
   return (
     <ErrorBoundary>
+      <div className="ambient-orbs"><div className="ambient-orb"></div><div className="ambient-orb"></div><div className="ambient-orb"></div></div>
       <div className="wrap">
         <header>
           <div className="brand">
@@ -35,16 +77,16 @@ export default function App() {
           <div className="stamp"><b>Personal Stylist · Est. 2026</b><span>{stamp}</span></div>
         </header>
         <nav aria-label="Sections">
-          {([['closet', '01', 'The Closet'], ['forecast', '02', 'The Forecast'], ['trip', '03', 'The Trip']] as const).map(([id, num, label]) => (
-            <button key={id} className={'tab' + (tab === id ? ' active' : '')} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
-              <span className="tnum">{num}</span> {label}
+          {([['closet', '01', 'The Closet', wardrobe.length], ['forecast', '02', 'The Forecast', 0], ['trip', '03', 'The Trip', 0]] as const).map(([id, num, label, count]) => (
+            <button key={id} className={'tab' + (tab === id ? ' active' : '')} aria-current={tab === id ? 'page' : undefined} onClick={() => switchTab(id)}>
+              <span className="tnum">{num}</span> {label}{id === 'closet' && count > 0 && <span style={{ fontSize: 11, opacity: .6, marginLeft: 2 }}>({count})</span>}
             </button>
           ))}
         </nav>
-        <main>
+        <main style={{ opacity: tabTransition ? 0 : 1, transform: tabTransition ? 'translateY(8px)' : 'none', transition: 'opacity .15s ease, transform .15s ease' }}>
           <div style={{ display: tab === 'closet' ? 'block' : 'none' }}><WardrobeManager wardrobe={wardrobe} setWardrobe={setWardrobe} config={config} setConfig={setConfig} toast={toast} /></div>
           <div style={{ display: tab === 'forecast' ? 'block' : 'none' }}><WeatherDashboard weather={weather} setWeather={setWeather} onPickDestination={pickDestination} /></div>
-          <div style={{ display: tab === 'trip' ? 'block' : 'none' }}><TripPlanner wardrobe={wardrobe} destination={destination} toast={toast} goToCloset={() => setTab('closet')} /></div>
+          <div style={{ display: tab === 'trip' ? 'block' : 'none' }}><TripPlanner wardrobe={wardrobe} destination={destination} toast={toast} goToCloset={() => switchTab('closet')} /></div>
         </main>
         <footer>
           <span>Closet <span className="di">⟡</span> Compass — your closet, weather-matched.</span>
