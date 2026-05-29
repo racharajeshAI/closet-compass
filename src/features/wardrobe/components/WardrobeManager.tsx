@@ -15,7 +15,7 @@ interface Props {
   setConfig: (c: DetectConfig) => void;
   toast: (m: string) => void;
 }
-const WARMTH_DOT: Record<Warmth, string> = { hot: '#BD5B3D', warm: '#C29B45', mild: '#6E7C5B', cool: '#5A7E94', cold: '#4a6f8f' };
+const WARMTH_DOT: Record<Warmth, string> = { hot: '#CDE9DC', warm: '#CDE9DC', mild: '#CDE9DC', cool: '#CDE9DC', cold: '#CDE9DC' };
 const PRESETS: { name: string; base: string; model: string }[] = [
   { name: 'OpenRouter', base: 'https://openrouter.ai/api/v1', model: 'xiaomi/mimo-v2-omni' },
   { name: 'Gemini', base: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash' },
@@ -39,6 +39,9 @@ export default function WardrobeManager({ wardrobe, setWardrobe, config, setConf
       const id = 'c' + Date.now() + Math.random().toString(36).slice(2, 7);
       let image: string;
       try { image = await compressImage(f); } catch { toast('Could not read that image'); continue; }
+      // Check for duplicate image
+      const duplicate = wardrobe.find(g => g.image === image);
+      if (duplicate) { toast(`Already in your closet — that's a ${duplicate.name}`); continue; }
       const placeholder: Garment = { id, image, name: 'Reading…', type: 'unknown', category: 'top', color: '', hex: '#ddd', pattern: 'solid', warmth: 'mild', formality: 'casual', created: Date.now() };
       setWardrobe(w => [placeholder, ...w]);
       mark(id, true);
