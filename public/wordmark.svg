@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 80" fill="none">
+  <style>
+    text { font-family: 'Fraunces', Georgia, serif; }
+  </style>
+  <!-- Compass mark -->
+  <g transform="translate(40,40)">
+    <circle r="30" stroke="#111" stroke-width="1.5" fill="#fff"/>
+    <rect x="-1.5" y="-28" width="3" height="6" rx="1.5" fill="#111"/>
+    <rect x="-1.5" y="22" width="3" height="6" rx="1.5" fill="#111"/>
+    <rect x="-28" y="-1.5" width="6" height="3" rx="1.5" fill="#111"/>
+    <rect x="22" y="-1.5" width="6" height="3" rx="1.5" fill="#111"/>
+    <polygon points="0,-18 -4,2 0,-1 4,2" fill="#111"/>
+    <polygon points="0,18 -4,-2 0,1 4,-2" fill="#CDE9DC" stroke="#111" stroke-width=".4"/>
+    <circle r="3" fill="#111"/>
+    <circle r="1.2" fill="#fff"/>
+  </g>
+  <!-- Text -->
+  <text x="82" y="54" font-size="42" font-weight="900" fill="#111" letter-spacing="-1">Closet</text>
+  <text x="240" y="54" font-size="42" font-weight="600" fill="#CDE9DC" letter-spacing="-1">⟡</text>
+  <text x="268" y="54" font-size="42" font-weight="900" fill="#111" letter-spacing="-1">Compass</text>
+</svg>

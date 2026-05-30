@@ -82,7 +82,10 @@ export default function App() {
       <div className="wrap">
         <header>
           <div className="brand">
-            <h1>Closet<span className="di">⟡</span>Compass</h1>
+            <div className="brand-row">
+              <img src="/logo.svg" alt="" className="brand-logo" width="52" height="52" />
+              <h1>Closet<span className="di">⟡</span>Compass</h1>
+            </div>
             <p>Photograph your wardrobe once. We read every garment, then dress you for the road — by city, by day, by the hour of light.</p>
           </div>
           <div className="stamp"><b>Personal Stylist</b><span>{stamp}</span></div>
@@ -100,7 +103,7 @@ export default function App() {
           <div style={{ display: tab === 'trip' ? 'block' : 'none' }}><TripPlanner wardrobe={wardrobe} destination={destination} destCoords={destCoords} skinTone={skinTone} toast={toast} goToCloset={() => switchTab('closet')} /></div>
         </main>
         <footer>
-          <span>Closet <span className="di">⟡</span> Compass — your closet, weather-matched.</span>
+          <span><img src="/logo.svg" alt="" width="20" height="20" style={{ verticalAlign: 'middle', marginRight: 6, opacity: .7 }} />Closet <span className="di">⟡</span> Compass — your closet, weather-matched.</span>
           <span>Weather via Open-Meteo · Detection via your chosen provider</span>
         </footer>
         <div className={'toast' + (toastOn ? ' show' : '')} role="status" aria-live="polite">{toastMsg}</div>

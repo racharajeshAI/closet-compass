@@ -48,6 +48,9 @@ body::before{
 /* Header */
 header{padding:34px 0 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;border-bottom:1.5px solid var(--line);animation:headerIn .6s .1s cubic-bezier(.2,.7,.2,1) both}
 @keyframes headerIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.brand-row{display:flex;align-items:center;gap:14px}
+.brand-logo{flex-shrink:0;filter:drop-shadow(0 2px 6px rgba(0,0,0,.06));transition:transform .3s ease}
+.brand-logo:hover{transform:rotate(-12deg) scale(1.06)}
 .brand h1{font-family:"Fraunces";font-weight:900;font-size:clamp(34px,5vw,58px);letter-spacing:-.02em;line-height:.92}
 .brand h1 .di{color:var(--sage);font-weight:600;padding:0 .12em;transition:color .3s ease}
 .brand h1:hover .di{color:var(--sage)}
