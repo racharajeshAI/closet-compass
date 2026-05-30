@@ -4,8 +4,8 @@
    =========================================================================== */
 :root{
   --paper:#FFFFFF; --paper-2:#F8F8F8; --ink:#111111; --ink-soft:#666666;
-  --clay:#CDE9DC; --clay-dk:#A8D4BE; --sage:#CDE9DC; --gold:#CDE9DC; --sky:#CDE9DC;
-  --lavender:#CDE9DC; --rose:#CDE9DC; --mint:#CDE9DC;
+  --clay:#8ecfb5; --clay-dk:#7bc4a5; --sage:#8ecfb5; --gold:#CDE9DC; --sky:#CDE9DC;
+  --lavender:#CDE9DC; --rose:#CDE9DC; --mint:#8ecfb5;
   --line:rgba(0,0,0,.08); --line-2:rgba(0,0,0,.04); --card:#FFFFFF;
   --shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 12px 32px -18px rgba(0,0,0,.06);
   --shadow-hover:0 2px 0 rgba(255,255,255,.9) inset, 0 18px 44px -14px rgba(0,0,0,.10);
@@ -48,13 +48,13 @@ body::before{
 /* Header */
 header{padding:34px 0 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;border-bottom:1.5px solid var(--line);animation:headerIn .6s .1s cubic-bezier(.2,.7,.2,1) both}
 @keyframes headerIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
-.brand-row{display:flex;align-items:center;gap:14px}
-.brand-logo{flex-shrink:0;filter:drop-shadow(0 2px 6px rgba(0,0,0,.06));transition:transform .3s ease}
-.brand-logo:hover{transform:rotate(-12deg) scale(1.06)}
+.brand-row{display:flex;align-items:center;gap:16px}
+.brand-logo{flex-shrink:0;width:52px;height:52px;transition:transform .6s cubic-bezier(.2,.7,.2,1),filter .3s ease;filter:drop-shadow(0 1px 3px rgba(0,0,0,.04))}
+.brand-logo:hover{transform:rotate(-15deg) scale(1.08);filter:drop-shadow(0 4px 12px rgba(142,207,181,.2))}
 .brand h1{font-family:"Fraunces";font-weight:900;font-size:clamp(34px,5vw,58px);letter-spacing:-.02em;line-height:.92}
-.brand h1 .di{color:var(--sage);font-weight:600;padding:0 .12em;transition:color .3s ease}
-.brand h1:hover .di{color:var(--sage)}
-.brand p{font-size:13.5px;color:var(--ink-soft);margin-top:8px;max-width:440px}
+.brand h1 .di{color:#8ecfb5;font-weight:400;padding:0 .08em;transition:color .3s ease,transform .3s ease;display:inline-block}
+.brand h1:hover .di{color:#7bc4a5;transform:scale(1.1)}
+.brand p{font-size:13.5px;color:var(--ink-soft);margin-top:8px;max-width:440px;line-height:1.55}
 .stamp{font-family:"Fraunces";font-style:italic;font-size:14px;color:var(--ink-soft);text-align:right;line-height:1.4}
 .stamp b{display:block;font-style:normal;font-weight:600;color:var(--clay);letter-spacing:.18em;font-size:11px;text-transform:uppercase;font-family:"Hanken Grotesk"}
 
@@ -275,7 +275,7 @@ nav{display:flex;gap:6px;margin:22px 0 6px;flex-wrap:wrap;animation:tabRowIn .5s
 .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:13px 22px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:.35s cubic-bezier(.2,.7,.2,1);z-index:50;box-shadow:0 14px 30px -12px rgba(44,40,37,.15);pointer-events:none;display:flex;align-items:center;gap:8px}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
-footer .di{color:var(--sage)}
+footer .di{color:#8ecfb5}
 
 /* Skin tone */
 .skin-tone-btn{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 8px;font-family:inherit;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;transition:.2s;margin-bottom:6px}

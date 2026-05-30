@@ -1,27 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
-  <!-- outer ring -->
-  <circle cx="60" cy="60" r="55" stroke="#111" stroke-width="2" fill="#fff"/>
-  <circle cx="60" cy="60" r="48" stroke="#111" stroke-width=".75" fill="none" opacity=".1"/>
-  <!-- cardinal ticks -->
-  <rect x="58" y="7" width="4" height="10" rx="2" fill="#111"/>
-  <rect x="58" y="103" width="4" height="10" rx="2" fill="#111"/>
-  <rect x="7" y="58" width="10" height="4" rx="2" fill="#111"/>
-  <rect x="103" y="58" width="10" height="4" rx="2" fill="#111"/>
-  <!-- intercardinal ticks -->
-  <rect x="24" y="24" width="3" height="6" rx="1.5" fill="#111" opacity=".3" transform="rotate(45 25.5 27)"/>
-  <rect x="93" y="24" width="3" height="6" rx="1.5" fill="#111" opacity=".3" transform="rotate(-45 94.5 27)"/>
-  <rect x="24" y="90" width="3" height="6" rx="1.5" fill="#111" opacity=".3" transform="rotate(-45 25.5 93)"/>
-  <rect x="93" y="90" width="3" height="6" rx="1.5" fill="#111" opacity=".3" transform="rotate(45 94.5 93)"/>
-  <!-- needle — north (dark) -->
-  <polygon points="60,18 54,56 60,51 66,56" fill="#111"/>
-  <!-- needle — south (mint) -->
-  <polygon points="60,102 54,64 60,69 66,64" fill="#CDE9DC" stroke="#111" stroke-width=".5"/>
-  <!-- center hub -->
-  <circle cx="60" cy="60" r="5" fill="#111"/>
-  <circle cx="60" cy="60" r="2" fill="#fff"/>
-  <!-- hanger silhouette in north needle -->
-  <g transform="translate(60,34)" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="0" cy="-2" r="2"/>
-    <path d="M0 0 L0 5 L-6 12 M0 5 L6 12"/>
+  <defs>
+    <linearGradient id="mint" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b8e0d0"/>
+      <stop offset="100%" stop-color="#8ecfb5"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer ring with subtle double line -->
+  <circle cx="60" cy="60" r="56" stroke="#e8e8e8" stroke-width="1" fill="none"/>
+  <circle cx="60" cy="60" r="53" stroke="#111" stroke-width="1.5" fill="none"/>
+  <circle cx="60" cy="60" r="50" stroke="#111" stroke-width=".4" fill="none" opacity=".15"/>
+
+  <!-- Degree marks — 8 evenly spaced -->
+  <g stroke="#111" stroke-width="1.2" stroke-linecap="round" opacity=".35">
+    <line x1="60" y1="7" x2="60" y2="14"/>
+    <line x1="60" y1="106" x2="60" y2="113"/>
+    <line x1="7" y1="60" x2="14" y2="60"/>
+    <line x1="106" y1="60" x2="113" y2="60"/>
+    <line x1="22.5" y1="22.5" x2="27.3" y2="27.3"/>
+    <line x1="92.7" y1="27.3" x2="97.5" y2="22.5"/>
+    <line x1="22.5" y1="97.5" x2="27.3" y2="92.7"/>
+    <line x1="92.7" y1="92.7" x2="97.5" y2="97.5"/>
   </g>
+
+  <!-- Minor ticks -->
+  <g stroke="#111" stroke-width=".6" stroke-linecap="round" opacity=".15">
+    <line x1="60" y1="7" x2="60" y2="10" transform="rotate(22.5 60 60)"/>
+    <line x1="60" y1="7" x2="60" y2="10" transform="rotate(67.5 60 60)"/>
+    <line x1="60" y1="7" x2="60" y2="10" transform="rotate(112.5 60 60)"/>
+    <line x1="60" y1="7" x2="60" y2="10" transform="rotate(157.5 60 60)"/>
+    <line x1="60" y1="7" x2="60" y2="10" transform="rotate(202.5 60 60)"/>
+    <line x1="60" y1="7" x2="60" y2="10" transform="rotate(247.5 60 60)"/>
+    <line x1="60" y1="7" x2="60" y2="10" transform="rotate(292.5 60 60)"/>
+    <line x1="60" y1="7" x2="60" y2="10" transform="rotate(337.5 60 60)"/>
+  </g>
+
+  <!-- Inner decorative ring -->
+  <circle cx="60" cy="60" r="38" stroke="#111" stroke-width=".3" fill="none" opacity=".1" stroke-dasharray="2 4"/>
+
+  <!-- North needle (mint) -->
+  <polygon points="60,16 55.5,57 60,52 64.5,57" fill="url(#mint)" stroke="#8ecfb5" stroke-width=".5" filter="url(#glow)"/>
+  <!-- South needle (dark, subtle) -->
+  <polygon points="60,104 55.5,63 60,68 64.5,63" fill="#111" opacity=".12"/>
+
+  <!-- Center hub -->
+  <circle cx="60" cy="60" r="5.5" fill="#111"/>
+  <circle cx="60" cy="60" r="3.5" fill="#fff"/>
+  <circle cx="60" cy="60" r="1.5" fill="#111"/>
+
+  <!-- Hanger icon — delicate, at the top of the north needle -->
+  <g transform="translate(60,30)" stroke="#111" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".6">
+    <circle cx="0" cy="-2.5" r="2"/>
+    <path d="M0 -0.5 L0 5 L-7 12 M0 5 L7 12"/>
+  </g>
+
+  <!-- Cardinal letters -->
+  <text x="60" y="9" text-anchor="middle" font-family="Georgia, serif" font-size="5.5" font-weight="600" fill="#111" opacity=".4">N</text>
 </svg>
