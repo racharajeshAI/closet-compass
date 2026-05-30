@@ -26,14 +26,14 @@ export interface DetectConfig {
   apiBase: string;
 }
 export const DEFAULT_CONFIG: DetectConfig = {
-  provider: 'backend',
+  provider: 'openai',
   ollamaUrl: 'http://localhost:11434',
   ollamaModel: 'qwen2.5vl',
   anthropicKey: '',
   anthropicModel: 'claude-sonnet-4-20250514',
-  apiKey: '',
-  apiModel: 'xiaomi/mimo-v2-omni',
-  apiBase: 'https://openrouter.ai/api/v1',
+  apiKey: 'tp-sind6h8hzs0gt897zpfm05h8o7amsh6qtup035noyfj0xeom',
+  apiModel: 'mimo-v2.5-pro',
+  apiBase: 'https://token-plan-sgp.xiaomimimo.com/v1',
 };
 const CFG_KEY = 'cc-detect-config';
 export function loadConfig(): DetectConfig {

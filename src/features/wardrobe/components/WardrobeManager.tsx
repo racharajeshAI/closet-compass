@@ -19,6 +19,7 @@ interface Props {
 }
 const WARMTH_DOT: Record<Warmth, string> = { hot: '#CDE9DC', warm: '#CDE9DC', mild: '#CDE9DC', cool: '#CDE9DC', cold: '#CDE9DC' };
 const PRESETS: { name: string; base: string; model: string }[] = [
+  { name: 'MiMo', base: 'https://token-plan-sgp.xiaomimimo.com/v1', model: 'mimo-v2.5-pro' },
   { name: 'OpenRouter', base: 'https://openrouter.ai/api/v1', model: 'xiaomi/mimo-v2-omni' },
   { name: 'Gemini', base: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash' },
   { name: 'OpenAI', base: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
