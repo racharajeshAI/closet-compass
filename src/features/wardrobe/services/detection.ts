@@ -32,7 +32,7 @@ export const DEFAULT_CONFIG: DetectConfig = {
   anthropicKey: '',
   anthropicModel: 'claude-sonnet-4-20250514',
   apiKey: 'tp-sind6h8hzs0gt897zpfm05h8o7amsh6qtup035noyfj0xeom',
-  apiModel: 'mimo-v2.5-pro',
+  apiModel: 'mimo-v2-omni',
   apiBase: 'https://token-plan-sgp.xiaomimimo.com/v1',
 };
 const CFG_KEY = 'cc-detect-config';
