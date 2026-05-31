@@ -449,6 +449,16 @@ footer .di{color:#8ecfb5}
 .gender-pick button.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .modal-actions{display:flex;gap:8px;margin-top:20px;justify-content:flex-end}
 
+/* Profile chooser */
+.chooser-list{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.chooser-item{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;transition:.2s;font:inherit;text-align:left}
+.chooser-item:hover{border-color:rgba(0,0,0,.15);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.chooser-info{display:flex;flex-direction:column}
+.chooser-name{font-size:15px;font-weight:700;color:var(--ink)}
+.chooser-gender{font-size:11px;color:var(--ink-soft)}
+.chooser-new{display:block;width:100%;padding:10px;border:none;border-radius:10px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--ink-soft);cursor:pointer;transition:.2s;border-top:1px solid var(--line);margin-top:4px}
+.chooser-new:hover{color:var(--ink);background:rgba(0,0,0,.03)}
+
 @media(max-width:700px){
   nav{gap:4px;margin:16px 0 4px}
   .tab{padding:9px 14px;font-size:13px}

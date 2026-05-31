@@ -16,6 +16,7 @@ interface Props {
   toast: (m: string) => void;
   skinTone?: import('../../../shared/lib/skinTone').SkinTone | null;
   onOpenSkinTone?: () => void;
+  profile?: import('../../../shared/lib/profile').Profile | null;
 }
 const WARMTH_DOT: Record<Warmth, string> = { hot: '#CDE9DC', warm: '#CDE9DC', mild: '#CDE9DC', cool: '#CDE9DC', cold: '#CDE9DC' };
 const PRESETS: { name: string; base: string; model: string }[] = [
@@ -26,7 +27,7 @@ const PRESETS: { name: string; base: string; model: string }[] = [
   { name: 'Groq', base: 'https://api.groq.com/openai/v1', model: 'meta-llama/llama-4-scout-17b-16e-instruct' },
 ];
 
-export default function WardrobeManager({ wardrobe, setWardrobe, config, setConfig, toast, skinTone, onOpenSkinTone }: Props) {
+export default function WardrobeManager({ wardrobe, setWardrobe, config, setConfig, toast, skinTone, onOpenSkinTone, profile }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
@@ -36,6 +37,7 @@ export default function WardrobeManager({ wardrobe, setWardrobe, config, setConf
   const mark = (id: string, on: boolean) => setDetecting(p => { const n = new Set(p); if (on) n.add(id); else n.delete(id); return n; });
 
   async function handleFiles(files: File[]) {
+    if (!profile) { toast('Create a profile first to add garments'); return; }
     let warned = false;
     for (const f of files) {
       const v = validateImageFile(f);

@@ -33,6 +33,7 @@ export default function App() {
   });
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showCreateProfile, setShowCreateProfile] = useState(false);
+  const [showProfileChooser, setShowProfileChooser] = useState(() => loadProfiles().length > 0);
   const [newName, setNewName] = useState('');
   const [newGender, setNewGender] = useState<Gender>('men');
 
@@ -97,6 +98,7 @@ export default function App() {
     setActiveProfile(p);
     saveActiveProfileId(p.id);
     setShowCreateProfile(false);
+    setShowProfileChooser(false);
     setNewName('');
     setNewGender('men');
     toast(`Profile "${p.name}" created`);
@@ -106,7 +108,7 @@ export default function App() {
     setActiveProfile(p);
     saveActiveProfileId(p.id);
     setShowProfileMenu(false);
-    toast(`Switched to ${p.name}`);
+    setShowProfileChooser(false);
   }
 
   function handleDeleteProfile(id: string) {
@@ -123,6 +125,7 @@ export default function App() {
   }
 
   const stamp = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const noProfiles = profiles.length === 0;
 
   return (
     <ErrorBoundary>
@@ -179,7 +182,7 @@ export default function App() {
           ))}
         </nav>
         <main style={{ opacity: tabTransition ? 0 : 1, transform: tabTransition ? 'translateY(8px)' : 'none', transition: 'opacity .15s ease, transform .15s ease' }}>
-          <div style={{ display: tab === 'closet' ? 'block' : 'none' }}><WardrobeManager wardrobe={wardrobe} setWardrobe={setWardrobe} config={config} setConfig={setConfig} toast={toast} skinTone={skinTone} onOpenSkinTone={() => setShowSkinModal(true)} /></div>
+          <div style={{ display: tab === 'closet' ? 'block' : 'none' }}><WardrobeManager wardrobe={wardrobe} setWardrobe={setWardrobe} config={config} setConfig={setConfig} toast={toast} skinTone={skinTone} onOpenSkinTone={() => setShowSkinModal(true)} profile={activeProfile} /></div>
           <div style={{ display: tab === 'forecast' ? 'block' : 'none' }}><WeatherDashboard weather={weather} setWeather={setWeather} onPickDestination={pickDestination} /></div>
           <div style={{ display: tab === 'trip' ? 'block' : 'none' }}><TripPlanner wardrobe={wardrobe} destination={destination} destCoords={destCoords} skinTone={skinTone} profile={activeProfile} toast={toast} goToCloset={() => switchTab('closet')} /></div>
         </main>
@@ -188,6 +191,51 @@ export default function App() {
           <span>Weather via Open-Meteo · Detection via your chosen provider</span>
         </footer>
         <div className={'toast' + (toastOn ? ' show' : '')} role="status" aria-live="polite">{toastMsg}</div>
+
+        {/* Profile chooser — shows on load when profiles exist */}
+        {showProfileChooser && !noProfiles && (
+          <div className="modal-overlay">
+            <div className="modal">
+              <h3>Who's styling today?</h3>
+              <div className="chooser-list">
+                {profiles.map(p => (
+                  <button key={p.id} className="chooser-item" onClick={() => handleSelectProfile(p)}>
+                    <span className="profile-option-avatar">{p.name.charAt(0)}</span>
+                    <span className="chooser-info">
+                      <span className="chooser-name">{p.name}</span>
+                      <span className="chooser-gender">{p.gender === 'women' ? 'Female' : 'Male'}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <button className="chooser-new" onClick={() => setShowCreateProfile(true)}>+ New profile</button>
+            </div>
+          </div>
+        )}
+
+        {/* No profile gate — blocks app until first profile is created */}
+        {noProfiles && (
+          <div className="modal-overlay">
+            <div className="modal">
+              <h3>Welcome to Closet Compass</h3>
+              <p style={{ fontSize: 14, color: 'rgba(16,41,31,0.6)', margin: '0 0 20px', lineHeight: 1.5 }}>Create a profile to get started. Each person gets their own closet and outfit suggestions.</p>
+              <div className="field">
+                <label htmlFor="pname">Name</label>
+                <input id="pname" value={newName} onChange={e => setNewName(e.target.value)} placeholder="e.g. John, Caitlin" autoFocus />
+              </div>
+              <div className="field">
+                <label>Gender</label>
+                <div className="gender-pick">
+                  <button className={newGender === 'men' ? 'active' : ''} onClick={() => setNewGender('men')}>Male</button>
+                  <button className={newGender === 'women' ? 'active' : ''} onClick={() => setNewGender('women')}>Female</button>
+                </div>
+              </div>
+              <div className="modal-actions">
+                <button className="btn" onClick={handleCreateProfile} disabled={!newName.trim()}>Create profile</button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Create profile modal */}
         {showCreateProfile && (
