@@ -28,27 +28,34 @@ export default function WeatherDashboard({ weather, setWeather, onPickDestinatio
   const [cities, setCities] = useState<CityResult[]>([]);
   const [searching, setSearching] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const searchIdRef = useRef(0);
 
+  // Fetch weather for all states (once)
   useEffect(() => {
     if (Object.keys(weather).length >= 50) return;
     setLoading(true);
     fetchAllStates().then(setWeather)
       .catch(() => setError("Couldn't reach the weather service. Check your connection and revisit this tab."))
       .finally(() => setLoading(false));
-  }, [weather]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Debounced city search
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    if (query.trim().length < 2) { setCities([]); return; }
-    debounceRef.current = setTimeout(() => searchCities(query.trim()), 350);
+    setCities([]);
+    if (query.trim().length < 2) return;
+    const q = query.trim();
+    debounceRef.current = setTimeout(() => searchCities(q), 300);
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
   }, [query]);
 
   async function searchCities(q: string) {
+    const id = ++searchIdRef.current;
     setSearching(true);
     try {
       const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=en&format=json`);
+      if (id !== searchIdRef.current) return; // stale
       if (!res.ok) { setCities([]); return; }
       const data = await res.json();
       const results: CityResult[] = (data.results || []).map((r: any) => ({
@@ -63,6 +70,7 @@ export default function WeatherDashboard({ weather, setWeather, onPickDestinatio
         const lats = results.map(r => r.latitude).join(',');
         const lons = results.map(r => r.longitude).join(',');
         const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=auto`);
+        if (id !== searchIdRef.current) return;
         if (wRes.ok) {
           const wData = await wRes.json();
           const arr = Array.isArray(wData) ? wData : [wData];
@@ -74,21 +82,22 @@ export default function WeatherDashboard({ weather, setWeather, onPickDestinatio
           });
         }
       }
-      setCities(results);
+      if (id === searchIdRef.current) setCities(results);
     } catch {
-      setCities([]);
+      if (id === searchIdRef.current) setCities([]);
     }
-    setSearching(false);
+    if (id === searchIdRef.current) setSearching(false);
   }
 
   const q = query.trim().toLowerCase();
-  const shown = STATES.filter(s =>
+  const shown = q.length === 0 ? [] : STATES.filter(s =>
     s.name.toLowerCase().includes(q) ||
     s.city.toLowerCase().includes(q) ||
-    (s.abbr && s.abbr.toLowerCase() === q)
+    (s.abbr && s.abbr.toLowerCase().startsWith(q))
   );
   const hasCityResults = cities.length > 0;
-  const showStates = q.length < 2 || shown.length > 0;
+  const hasQuery = q.length >= 2;
+  const showStates = !hasQuery || shown.length > 0;
 
   return (
     <section className="view" aria-labelledby="weather-h">
@@ -129,10 +138,10 @@ export default function WeatherDashboard({ weather, setWeather, onPickDestinatio
         </div>
       )}
 
-      {/* State cards — shown when query is short or matches states */}
-      {showStates && shown.length > 0 && (
+      {/* State cards — shown when no query (all states) or when query matches */}
+      {showStates && (
         <ul className="wgrid" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-          {shown.map((s, idx) => {
+          {(hasQuery ? shown : STATES).map((s, idx) => {
             const w = weather[s.name];
             const [label, emoji] = w ? codeInfo(w.code) : ['—', '🌡️'];
             const col = w ? tempColor(w.temp) : '#888';
@@ -151,7 +160,7 @@ export default function WeatherDashboard({ weather, setWeather, onPickDestinatio
       )}
 
       {/* No results */}
-      {query.trim().length >= 2 && !hasCityResults && !searching && shown.length === 0 && (
+      {hasQuery && !hasCityResults && !searching && shown.length === 0 && (
         <div className="empty" style={{ marginTop: 16 }}>
           <span className="ico" aria-hidden="true">🔍</span>
           <div style={{ fontFamily: '"Fraunces"', fontSize: 16, fontWeight: 600, marginBottom: 4 }}>No results for "{query}"</div>
