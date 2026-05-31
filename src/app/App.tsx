@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import type { Garment, WeatherNow } from '../shared/types/domain';
 import { allGarments } from '../shared/storage/wardrobeDb';
 import { loadConfig, type DetectConfig } from '../features/wardrobe/services/detection';
@@ -36,6 +36,35 @@ export default function App() {
   const [showProfileChooser, setShowProfileChooser] = useState(() => loadProfiles().length > 0);
   const [newName, setNewName] = useState('');
   const [newGender, setNewGender] = useState<Gender>('men');
+
+  // iOS-style swipe-to-dismiss for bottom sheet modals
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const touchStartY = useRef(0);
+  const handleSheetTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartY.current = e.touches[0].clientY;
+  }, []);
+  const handleSheetTouchMove = useCallback((e: React.TouchEvent) => {
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    const diff = e.touches[0].clientY - touchStartY.current;
+    if (diff > 0 && sheet.scrollTop <= 0) {
+      sheet.style.transform = `translateY(${diff}px)`;
+      sheet.style.transition = 'none';
+    }
+  }, []);
+  const handleSheetTouchEnd = useCallback((e: React.TouchEvent) => {
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    const diff = e.changedTouches[0].clientY - touchStartY.current;
+    sheet.style.transition = '';
+    if (diff > 80) {
+      setShowCreateProfile(false);
+      setShowSkinModal(false);
+      sheet.style.transform = '';
+    } else {
+      sheet.style.transform = '';
+    }
+  }, []);
 
   useEffect(() => { allGarments().then(setWardrobe).catch(() => {}); }, []);
 
@@ -252,10 +281,17 @@ export default function App() {
         </footer>
         <div className={'toast' + (toastOn ? ' show' : '')} role="status" aria-live="polite">{toastMsg}</div>
 
-        {/* Create profile modal */}
+        {/* Create profile modal — iOS bottom sheet */}
         {showCreateProfile && (
           <div className="modal-overlay" onClick={() => setShowCreateProfile(false)}>
-            <div className="modal" onClick={e => e.stopPropagation()}>
+            <div
+              className="modal"
+              ref={sheetRef}
+              onClick={e => e.stopPropagation()}
+              onTouchStart={handleSheetTouchStart}
+              onTouchMove={handleSheetTouchMove}
+              onTouchEnd={handleSheetTouchEnd}
+            >
               <h3>New profile</h3>
               <div className="field">
                 <label htmlFor="pname">Name</label>

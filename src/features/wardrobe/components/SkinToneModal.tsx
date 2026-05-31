@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import type { SkinTone } from '../../../shared/lib/skinTone';
 import { extractSkinTone } from '../../../shared/lib/skinTone';
 
@@ -15,6 +15,28 @@ export default function SkinToneModal({ current, onConfirm, onClear, onClose }: 
   const [preview, setPreview] = useState<string | null>(null);
   const [detected, setDetected] = useState<SkinTone | null>(current);
   const [error, setError] = useState('');
+
+  // iOS swipe-to-dismiss
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const touchStartY = useRef(0);
+  const onTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartY.current = e.touches[0].clientY;
+  }, []);
+  const onTouchMove = useCallback((e: React.TouchEvent) => {
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    const diff = e.touches[0].clientY - touchStartY.current;
+    if (diff > 0 && sheet.scrollTop <= 0) {
+      sheet.style.transform = `translateY(${diff}px)`;
+      sheet.style.transition = 'none';
+    }
+  }, []);
+  const onTouchEnd = useCallback(() => {
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    sheet.style.transition = '';
+    sheet.style.transform = '';
+  }, []);
 
   async function handleFile(file: File) {
     if (!file.type.startsWith('image/')) { setError('Please upload an image'); return; }
@@ -37,7 +59,14 @@ export default function SkinToneModal({ current, onConfirm, onClear, onClose }: 
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={e => e.stopPropagation()}>
+      <div
+        className="modal"
+        ref={sheetRef}
+        onClick={e => e.stopPropagation()}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+      >
         <h3>Skin tone detection</h3>
         <p className="modal-desc">Upload a face photo and we'll detect your skin tone to recommend colours that flatter you best.</p>
 
