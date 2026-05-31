@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import './landing.css';
 
 const OCCASIONS = [
@@ -50,14 +50,42 @@ interface Props {
 export default function LandingPage({ onLaunch }: Props) {
   const [activeOccasion, setActiveOccasion] = useState(OCCASIONS[0]);
   const [closetQuery, setClosetQuery] = useState('');
+  const [demoKey, setDemoKey] = useState(0);
+  const landingRef = useRef<HTMLDivElement>(null);
 
   const filteredCloset = CLOSET_ITEMS.filter(
     item => item.name.toLowerCase().includes(closetQuery.toLowerCase()) ||
             item.type.toLowerCase().includes(closetQuery.toLowerCase())
   );
 
+  // Scroll reveal observer
+  useEffect(() => {
+    const el = landingRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    el.querySelectorAll('.lp-reveal').forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+
+  function handleOccasionChange(occ: typeof OCCASIONS[0]) {
+    if (occ.id === activeOccasion.id) return;
+    setActiveOccasion(occ);
+    setDemoKey(k => k + 1);
+  }
+
   return (
-    <div className="landing">
+    <div className="landing" ref={landingRef}>
       {/* ── Navbar ── */}
       <nav className="lp-nav">
         <div className="lp-nav-inner">
@@ -95,9 +123,11 @@ export default function LandingPage({ onLaunch }: Props) {
       {/* ── Weather outfit preview ── */}
       <section className="lp-preview" id="how">
         <div className="lp-container">
-          <div className="lp-section-label">How it works</div>
-          <h2 className="lp-h2">Your weather. Your clothes. One perfect outfit.</h2>
-          <div className="lp-preview-card">
+          <div className="lp-reveal">
+            <div className="lp-section-label">How it works</div>
+            <h2 className="lp-h2">Your weather. Your clothes. One perfect outfit.</h2>
+          </div>
+          <div className="lp-preview-card lp-reveal lp-reveal-delay-1">
             <div className="lp-preview-top">
               <div className="lp-preview-loc">Kent, OH</div>
               <div className="lp-preview-weather">72°F and sunny</div>
@@ -117,20 +147,22 @@ export default function LandingPage({ onLaunch }: Props) {
       {/* ── Interactive demo ── */}
       <section className="lp-demo" id="demo">
         <div className="lp-container">
-          <div className="lp-section-label">Try it yourself</div>
-          <h2 className="lp-h2">Pick an occasion. See the outfit.</h2>
-          <div className="lp-occasion-btns">
+          <div className="lp-reveal">
+            <div className="lp-section-label">Try it yourself</div>
+            <h2 className="lp-h2">Pick an occasion. See the outfit.</h2>
+          </div>
+          <div className="lp-occasion-btns lp-reveal lp-reveal-delay-1">
             {OCCASIONS.map(occ => (
               <button
                 key={occ.id}
                 className={'lp-occasion-btn' + (activeOccasion.id === occ.id ? ' active' : '')}
-                onClick={() => setActiveOccasion(occ)}
+                onClick={() => handleOccasionChange(occ)}
               >
                 {occ.label}
               </button>
             ))}
           </div>
-          <div className="lp-demo-card">
+          <div className="lp-demo-card lp-reveal lp-reveal-delay-2" key={demoKey} style={{ animation: 'scaleIn 0.3s cubic-bezier(0.2,0.7,0.2,1) both' }}>
             <div className="lp-demo-header">
               <div>
                 <div className="lp-demo-title">{activeOccasion.title}</div>
@@ -139,7 +171,7 @@ export default function LandingPage({ onLaunch }: Props) {
             </div>
             <div className="lp-demo-items">
               {activeOccasion.items.map((item, i) => (
-                <div className="lp-demo-item" key={i}>
+                <div className="lp-demo-item" key={i} style={{ animationDelay: `${i * 0.06}s`, animation: 'slideRight 0.3s cubic-bezier(0.2,0.7,0.2,1) both' }}>
                   <div className="lp-demo-item-icon" />
                   <span>{item}</span>
                 </div>
@@ -153,29 +185,23 @@ export default function LandingPage({ onLaunch }: Props) {
       {/* ── Feature cards ── */}
       <section className="lp-features">
         <div className="lp-container">
-          <div className="lp-section-label">Features</div>
-          <h2 className="lp-h2">Everything you need to dress better, daily.</h2>
+          <div className="lp-reveal">
+            <div className="lp-section-label">Features</div>
+            <h2 className="lp-h2">Everything you need to dress better, daily.</h2>
+          </div>
           <div className="lp-feature-grid">
-            <div className="lp-feature-card">
-              <div className="lp-feature-icon lp-icon-weather" />
-              <h3>Weather-aware outfits</h3>
-              <p>Get suggestions that match today's temperature, rain, wind, and season.</p>
-            </div>
-            <div className="lp-feature-card">
-              <div className="lp-feature-icon lp-icon-closet" />
-              <h3>Build your digital closet</h3>
-              <p>Upload clothing photos and keep your wardrobe organized by category, color, and use.</p>
-            </div>
-            <div className="lp-feature-card">
-              <div className="lp-feature-icon lp-icon-plan" />
-              <h3>Plan looks ahead</h3>
-              <p>Save outfits for classes, work, trips, dates, events, or regular weekly routines.</p>
-            </div>
-            <div className="lp-feature-card">
-              <div className="lp-feature-icon lp-icon-style" />
-              <h3>Style without overthinking</h3>
-              <p>The app explains why an outfit works, so users feel confident, not confused.</p>
-            </div>
+            {[
+              { icon: 'lp-icon-weather', title: 'Weather-aware outfits', desc: 'Get suggestions that match today\'s temperature, rain, wind, and season.' },
+              { icon: 'lp-icon-closet', title: 'Build your digital closet', desc: 'Upload clothing photos and keep your wardrobe organized by category, color, and use.' },
+              { icon: 'lp-icon-plan', title: 'Plan looks ahead', desc: 'Save outfits for classes, work, trips, dates, events, or regular weekly routines.' },
+              { icon: 'lp-icon-style', title: 'Style without overthinking', desc: 'The app explains why an outfit works, so users feel confident, not confused.' },
+            ].map((f, i) => (
+              <div className={`lp-feature-card lp-reveal lp-reveal-delay-${i + 1}`} key={i}>
+                <div className={`lp-feature-icon ${f.icon}`} />
+                <h3>{f.title}</h3>
+                <p>{f.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -183,9 +209,11 @@ export default function LandingPage({ onLaunch }: Props) {
       {/* ── Digital closet ── */}
       <section className="lp-closet" id="closet">
         <div className="lp-container">
-          <div className="lp-section-label">Your closet</div>
-          <h2 className="lp-h2">Everything you own, organized and searchable.</h2>
-          <div className="lp-closet-search">
+          <div className="lp-reveal">
+            <div className="lp-section-label">Your closet</div>
+            <h2 className="lp-h2">Everything you own, organized and searchable.</h2>
+          </div>
+          <div className="lp-closet-search lp-reveal lp-reveal-delay-1">
             <input
               type="text"
               placeholder="Search shirt, jacket, shoes..."
@@ -193,9 +221,9 @@ export default function LandingPage({ onLaunch }: Props) {
               onChange={e => setClosetQuery(e.target.value)}
             />
           </div>
-          <div className="lp-closet-grid">
+          <div className="lp-closet-grid lp-reveal lp-reveal-delay-2">
             {filteredCloset.map((item, i) => (
-              <div className="lp-closet-card" key={i}>
+              <div className="lp-closet-card" key={item.name} style={{ animationDelay: `${i * 0.06}s`, animation: 'fadeUp 0.4s cubic-bezier(0.2,0.7,0.2,1) both' }}>
                 <div className="lp-closet-thumb" />
                 <div className="lp-closet-info">
                   <span className="lp-closet-name">{item.name}</span>
@@ -213,9 +241,11 @@ export default function LandingPage({ onLaunch }: Props) {
       {/* ── Final CTA ── */}
       <section className="lp-cta">
         <div className="lp-container">
-          <h2 className="lp-cta-h2">A smarter closet for people who just want to look good and leave on time.</h2>
-          <p className="lp-cta-sub">Closet Compass makes outfit planning simple, weather-aware, and personal.</p>
-          <button className="lp-btn lp-btn-lg lp-btn-gold" onClick={onLaunch}>Launch app</button>
+          <h2 className="lp-cta-h2 lp-reveal">A smarter closet for people who just want to look good and leave on time.</h2>
+          <p className="lp-cta-sub lp-reveal lp-reveal-delay-1">Closet Compass makes outfit planning simple, weather-aware, and personal.</p>
+          <div className="lp-reveal lp-reveal-delay-2">
+            <button className="lp-btn lp-btn-lg lp-btn-gold" onClick={onLaunch}>Launch app</button>
+          </div>
         </div>
       </section>
 
