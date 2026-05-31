@@ -137,10 +137,7 @@ export default function App() {
       <div className="wrap">
         <header>
           <div className="brand">
-            <div className="brand-row">
-              <img src="/logo.svg" alt="" className="brand-logo" width="52" height="52" />
-              <h1>Closet<span className="di">⟡</span>Compass</h1>
-            </div>
+            <img src="/brand-logo.jpg" alt="Closet Compass logo" className="brand-logo-img" />
             <p>Photograph your wardrobe once. We read every garment, then dress you for the road — by city, by day, by the hour of light.</p>
           </div>
           <div className="stamp">
