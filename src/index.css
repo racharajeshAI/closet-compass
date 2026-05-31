@@ -77,8 +77,7 @@ nav{display:flex;gap:6px;margin:22px 0 6px;flex-wrap:wrap;animation:tabRowIn .5s
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 
 /* Stagger reveal */
-.reveal-item{opacity:0;transform:translateY(20px);animation:revealIn .5s cubic-bezier(.2,.7,.2,1) both}
-@keyframes revealIn{to{opacity:1;transform:none}}
+.reveal-item{opacity:1;transform:none}
 
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:30px 0 16px;flex-wrap:wrap}
 .sec-head h2{font-family:"Fraunces";font-weight:600;font-size:clamp(22px,3vw,30px);letter-spacing:-.01em}
@@ -357,10 +356,7 @@ footer .di{color:#8ecfb5}
 .garment-count:hover{border-color:var(--sage);color:var(--ink)}
 
 /* Stagger delays */
-.stagger-1{animation-delay:.05s}.stagger-2{animation-delay:.1s}.stagger-3{animation-delay:.15s}
-.stagger-4{animation-delay:.2s}.stagger-5{animation-delay:.25s}.stagger-6{animation-delay:.3s}
-.stagger-7{animation-delay:.35s}.stagger-8{animation-delay:.4s}.stagger-9{animation-delay:.45s}
-.stagger-10{animation-delay:.5s}.stagger-11{animation-delay:.55s}.stagger-12{animation-delay:.6s}
+
 
 /* Skeleton */
 .skeleton{

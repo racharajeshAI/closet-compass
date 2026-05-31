@@ -124,7 +124,7 @@ export default function WeatherDashboard({ weather, setWeather, onPickDestinatio
               const col = c.temp != null ? tempColor(c.temp) : '#888';
               const loc = [c.name, c.admin1, c.country].filter(Boolean).join(', ');
               return (
-                <li key={`${c.latitude},${c.longitude}`} className={'reveal-item stagger-' + Math.min(idx + 1, 12)}>
+                <li key={`${c.latitude},${c.longitude}`} className="reveal-item">
                   <button className="wcard" onClick={() => onPickDestination(c.name, c.latitude, c.longitude)} aria-label={`${loc}, ${c.temp ?? '—'} degrees. Set as destination.`}>
                     <span className="bar" style={{ background: col }} aria-hidden="true" />
                     <span className="st">{c.name}</span><span className="city">{[c.admin1, c.country].filter(Boolean).join(', ')}</span>
@@ -146,7 +146,7 @@ export default function WeatherDashboard({ weather, setWeather, onPickDestinatio
             const [label, emoji] = w ? codeInfo(w.code) : ['—', '🌡️'];
             const col = w ? tempColor(w.temp) : '#888';
             return (
-              <li key={s.name} className={'reveal-item stagger-' + Math.min(idx + 1, 12)}>
+              <li key={s.name} className="reveal-item">
                 <button className={'wcard' + (w ? '' : ' wcard--loading')} onClick={() => onPickDestination(s.name)} aria-label={`${s.name}${w ? `, ${w.temp} degrees, ${label}` : ''}. Set as destination.`}>
                   <span className="bar" style={{ background: col }} aria-hidden="true" />
                   <span className="st">{s.name}</span><span className="city">{s.city}</span>
