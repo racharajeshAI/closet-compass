@@ -460,6 +460,8 @@ footer .di{color:#8ecfb5}
 .chooser-gender{font-size:11px;color:var(--ink-soft)}
 .chooser-new{display:block;width:100%;padding:10px;border:none;border-radius:10px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--ink-soft);cursor:pointer;transition:.2s;border-top:1px solid var(--line);margin-top:4px}
 .chooser-new:hover{color:var(--ink);background:rgba(0,0,0,.03)}
+.chooser-inline{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:8px}
+.chooser-item-new .chooser-name{color:var(--ink-soft);font-weight:500}
 
 @media(max-width:700px){
   nav{gap:4px;margin:16px 0 4px}

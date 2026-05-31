@@ -184,22 +184,43 @@ export default function App() {
           ))}
         </nav>
         <main style={{ opacity: tabTransition ? 0 : 1, transform: tabTransition ? 'translateY(8px)' : 'none', transition: 'opacity .15s ease, transform .15s ease' }}>
-          <div style={{ display: tab === 'closet' ? 'block' : 'none' }}><WardrobeManager wardrobe={wardrobe} setWardrobe={setWardrobe} config={config} setConfig={setConfig} toast={toast} skinTone={skinTone} onOpenSkinTone={() => setShowSkinModal(true)} profile={activeProfile} onCreateProfile={() => setShowCreateProfile(true)} /></div>
-          <div style={{ display: tab === 'forecast' ? 'block' : 'none' }}><WeatherDashboard weather={weather} setWeather={setWeather} onPickDestination={pickDestination} /></div>
-          <div style={{ display: tab === 'trip' ? 'block' : 'none' }}><TripPlanner wardrobe={wardrobe} destination={destination} destCoords={destCoords} skinTone={skinTone} profile={activeProfile} toast={toast} goToCloset={() => switchTab('closet')} /></div>
-        </main>
-        <footer>
-          <span><img src="/logo.svg" alt="" width="20" height="20" style={{ verticalAlign: 'middle', marginRight: 6, opacity: .7 }} />Closet <span className="di">⟡</span> Compass — your closet, weather-matched.</span>
-          <span>Weather via Open-Meteo · Detection via your chosen provider</span>
-        </footer>
-        <div className={'toast' + (toastOn ? ' show' : '')} role="status" aria-live="polite">{toastMsg}</div>
+          {/* No profiles — inline create form */}
+          {noProfiles && (
+            <section className="view">
+              <div className="sec-head">
+                <div>
+                  <div className="kicker">Welcome</div>
+                  <h2>Create a profile to get started</h2>
+                  <p>Each person gets their own closet and outfit suggestions.</p>
+                </div>
+              </div>
+              <div className="panel" style={{ maxWidth: 400 }}>
+                <div className="field">
+                  <label htmlFor="pname">Name</label>
+                  <input id="pname" value={newName} onChange={e => setNewName(e.target.value)} placeholder="e.g. John, Caitlin" autoFocus />
+                </div>
+                <div className="field">
+                  <label>Gender</label>
+                  <div className="gender-pick">
+                    <button className={newGender === 'men' ? 'active' : ''} onClick={() => setNewGender('men')}>Male</button>
+                    <button className={newGender === 'women' ? 'active' : ''} onClick={() => setNewGender('women')}>Female</button>
+                  </div>
+                </div>
+                <button className="btn" style={{ marginTop: 10 }} onClick={handleCreateProfile} disabled={!newName.trim()}>Create profile</button>
+              </div>
+            </section>
+          )}
 
-        {/* Profile chooser — shows on load when profiles exist */}
-        {showProfileChooser && !noProfiles && (
-          <div className="modal-overlay">
-            <div className="modal">
-              <h3>Who's styling today?</h3>
-              <div className="chooser-list">
+          {/* Profiles exist but none selected — inline chooser */}
+          {!noProfiles && showProfileChooser && (
+            <section className="view">
+              <div className="sec-head">
+                <div>
+                  <div className="kicker">Welcome back</div>
+                  <h2>Who's styling today?</h2>
+                </div>
+              </div>
+              <div className="chooser-inline">
                 {profiles.map(p => (
                   <button key={p.id} className="chooser-item" onClick={() => handleSelectProfile(p)}>
                     <span className="profile-option-avatar">{p.name.charAt(0)}</span>
@@ -209,11 +230,30 @@ export default function App() {
                     </span>
                   </button>
                 ))}
+                <button className="chooser-item chooser-item-new" onClick={() => setShowCreateProfile(true)}>
+                  <span className="profile-option-avatar" style={{ background: 'transparent', border: '1.5px dashed var(--line)' }}>+</span>
+                  <span className="chooser-info">
+                    <span className="chooser-name">New profile</span>
+                  </span>
+                </button>
               </div>
-              <button className="chooser-new" onClick={() => setShowCreateProfile(true)}>+ New profile</button>
-            </div>
-          </div>
-        )}
+            </section>
+          )}
+
+          {/* Normal app — profile selected */}
+          {!showProfileChooser && !noProfiles && (
+            <>
+              <div style={{ display: tab === 'closet' ? 'block' : 'none' }}><WardrobeManager wardrobe={wardrobe} setWardrobe={setWardrobe} config={config} setConfig={setConfig} toast={toast} skinTone={skinTone} onOpenSkinTone={() => setShowSkinModal(true)} profile={activeProfile} onCreateProfile={() => setShowCreateProfile(true)} /></div>
+              <div style={{ display: tab === 'forecast' ? 'block' : 'none' }}><WeatherDashboard weather={weather} setWeather={setWeather} onPickDestination={pickDestination} /></div>
+              <div style={{ display: tab === 'trip' ? 'block' : 'none' }}><TripPlanner wardrobe={wardrobe} destination={destination} destCoords={destCoords} skinTone={skinTone} profile={activeProfile} toast={toast} goToCloset={() => switchTab('closet')} /></div>
+            </>
+          )}
+        </main>
+        <footer>
+          <span><img src="/logo.svg" alt="" width="20" height="20" style={{ verticalAlign: 'middle', marginRight: 6, opacity: .7 }} />Closet <span className="di">⟡</span> Compass — your closet, weather-matched.</span>
+          <span>Weather via Open-Meteo · Detection via your chosen provider</span>
+        </footer>
+        <div className={'toast' + (toastOn ? ' show' : '')} role="status" aria-live="polite">{toastMsg}</div>
 
         {/* Create profile modal */}
         {showCreateProfile && (
