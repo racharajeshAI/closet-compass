@@ -112,7 +112,11 @@ export default function App() {
   }
 
   function handleDeleteProfile(id: string) {
-    const updated = profiles.filter(p => p.id !== id);
+    const p = profiles.find(x => x.id === id);
+    if (!p) return;
+    const ok = window.confirm(`Delete "${p.name}"? All saved items and outfits for this profile will be lost.`);
+    if (!ok) return;
+    const updated = profiles.filter(x => x.id !== id);
     setProfiles(updated);
     saveProfiles(updated);
     if (activeProfile?.id === id) {
