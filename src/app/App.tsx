@@ -112,14 +112,14 @@ export default function App() {
   }
 
   function handleDeleteProfile(id: string) {
-    if (profiles.length <= 1) { toast('Need at least one profile'); return; }
     const updated = profiles.filter(p => p.id !== id);
     setProfiles(updated);
     saveProfiles(updated);
     if (activeProfile?.id === id) {
-      const next = updated[0];
+      const next = updated[0] || null;
       setActiveProfile(next);
-      saveActiveProfileId(next.id);
+      if (next) saveActiveProfileId(next.id);
+      else localStorage.removeItem('***');
     }
     toast('Profile removed');
   }
@@ -161,9 +161,7 @@ export default function App() {
                         <span className="profile-option-name">{p.name}</span>
                         <span className="profile-option-gender">{p.gender === 'women' ? 'Female' : 'Male'}</span>
                       </span>
-                      {profiles.length > 1 && (
-                        <span className="profile-option-del" onClick={e => { e.stopPropagation(); handleDeleteProfile(p.id); }}>✕</span>
-                      )}
+                      <span className="profile-option-del" onClick={e => { e.stopPropagation(); handleDeleteProfile(p.id); }} title="Delete profile">✕</span>
                     </button>
                   ))}
                   <button className="profile-option profile-option-new" onClick={() => { setShowCreateProfile(true); setShowProfileMenu(false); }}>
@@ -182,7 +180,7 @@ export default function App() {
           ))}
         </nav>
         <main style={{ opacity: tabTransition ? 0 : 1, transform: tabTransition ? 'translateY(8px)' : 'none', transition: 'opacity .15s ease, transform .15s ease' }}>
-          <div style={{ display: tab === 'closet' ? 'block' : 'none' }}><WardrobeManager wardrobe={wardrobe} setWardrobe={setWardrobe} config={config} setConfig={setConfig} toast={toast} skinTone={skinTone} onOpenSkinTone={() => setShowSkinModal(true)} profile={activeProfile} /></div>
+          <div style={{ display: tab === 'closet' ? 'block' : 'none' }}><WardrobeManager wardrobe={wardrobe} setWardrobe={setWardrobe} config={config} setConfig={setConfig} toast={toast} skinTone={skinTone} onOpenSkinTone={() => setShowSkinModal(true)} profile={activeProfile} onCreateProfile={() => setShowCreateProfile(true)} /></div>
           <div style={{ display: tab === 'forecast' ? 'block' : 'none' }}><WeatherDashboard weather={weather} setWeather={setWeather} onPickDestination={pickDestination} /></div>
           <div style={{ display: tab === 'trip' ? 'block' : 'none' }}><TripPlanner wardrobe={wardrobe} destination={destination} destCoords={destCoords} skinTone={skinTone} profile={activeProfile} toast={toast} goToCloset={() => switchTab('closet')} /></div>
         </main>
@@ -209,30 +207,6 @@ export default function App() {
                 ))}
               </div>
               <button className="chooser-new" onClick={() => setShowCreateProfile(true)}>+ New profile</button>
-            </div>
-          </div>
-        )}
-
-        {/* No profile gate — blocks app until first profile is created */}
-        {noProfiles && (
-          <div className="modal-overlay">
-            <div className="modal">
-              <h3>Welcome to Closet Compass</h3>
-              <p style={{ fontSize: 14, color: 'rgba(16,41,31,0.6)', margin: '0 0 20px', lineHeight: 1.5 }}>Create a profile to get started. Each person gets their own closet and outfit suggestions.</p>
-              <div className="field">
-                <label htmlFor="pname">Name</label>
-                <input id="pname" value={newName} onChange={e => setNewName(e.target.value)} placeholder="e.g. John, Caitlin" autoFocus />
-              </div>
-              <div className="field">
-                <label>Gender</label>
-                <div className="gender-pick">
-                  <button className={newGender === 'men' ? 'active' : ''} onClick={() => setNewGender('men')}>Male</button>
-                  <button className={newGender === 'women' ? 'active' : ''} onClick={() => setNewGender('women')}>Female</button>
-                </div>
-              </div>
-              <div className="modal-actions">
-                <button className="btn" onClick={handleCreateProfile} disabled={!newName.trim()}>Create profile</button>
-              </div>
             </div>
           </div>
         )}

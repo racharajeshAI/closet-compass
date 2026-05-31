@@ -17,6 +17,7 @@ interface Props {
   skinTone?: import('../../../shared/lib/skinTone').SkinTone | null;
   onOpenSkinTone?: () => void;
   profile?: import('../../../shared/lib/profile').Profile | null;
+  onCreateProfile?: () => void;
 }
 const WARMTH_DOT: Record<Warmth, string> = { hot: '#CDE9DC', warm: '#CDE9DC', mild: '#CDE9DC', cool: '#CDE9DC', cold: '#CDE9DC' };
 const PRESETS: { name: string; base: string; model: string }[] = [
@@ -27,7 +28,7 @@ const PRESETS: { name: string; base: string; model: string }[] = [
   { name: 'Groq', base: 'https://api.groq.com/openai/v1', model: 'meta-llama/llama-4-scout-17b-16e-instruct' },
 ];
 
-export default function WardrobeManager({ wardrobe, setWardrobe, config, setConfig, toast, skinTone, onOpenSkinTone, profile }: Props) {
+export default function WardrobeManager({ wardrobe, setWardrobe, config, setConfig, toast, skinTone, onOpenSkinTone, profile, onCreateProfile }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
@@ -151,23 +152,31 @@ export default function WardrobeManager({ wardrobe, setWardrobe, config, setConf
         </div>
       )}
 
-      <div className={'drop' + (drag ? ' drag' : '')} role="button" tabIndex={0}
-        aria-label="Add wardrobe photos"
-        onClick={() => fileRef.current?.click()}
-        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileRef.current?.click(); } }}
-        onDragOver={e => { e.preventDefault(); setDrag(true); }}
-        onDragEnter={e => { e.preventDefault(); setDrag(true); }}
-        onDragLeave={e => { e.preventDefault(); setDrag(false); }}
-        onDrop={e => { e.preventDefault(); setDrag(false); handleFiles([...e.dataTransfer.files]); }}>
-        <span className="ico" aria-hidden="true">🧺</span>
-        <div className="big">Drag photos here, or click to browse</div>
-        <div className="sub">JPEG/PNG/WEBP/HEIC up to 12 MB. Saved locally on this device.</div>
-        <div className="drop-actions">
-          <button className="btn ghost" onClick={e => { e.stopPropagation(); cameraRef.current?.click(); }}>📷 Take a photo</button>
+      {!profile ? (
+        <div className="drop drop-gate">
+          <div className="big">Create a profile first</div>
+          <div className="sub">Each person gets their own closet. Add a profile to start adding garments.</div>
+          <button className="btn" style={{ marginTop: 14 }} onClick={onCreateProfile}>＋ Create profile</button>
         </div>
-        <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={e => { handleFiles([...(e.target.files || [])]); e.currentTarget.value = ''; }} />
-        <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={e => { handleFiles([...(e.target.files || [])]); e.currentTarget.value = ''; }} />
-      </div>
+      ) : (
+        <div className={'drop' + (drag ? ' drag' : '')} role="button" tabIndex={0}
+          aria-label="Add wardrobe photos"
+          onClick={() => fileRef.current?.click()}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileRef.current?.click(); } }}
+          onDragOver={e => { e.preventDefault(); setDrag(true); }}
+          onDragEnter={e => { e.preventDefault(); setDrag(true); }}
+          onDragLeave={e => { e.preventDefault(); setDrag(false); }}
+          onDrop={e => { e.preventDefault(); setDrag(false); handleFiles([...e.dataTransfer.files]); }}>
+          <span className="ico" aria-hidden="true">🧺</span>
+          <div className="big">Drag photos here, or click to browse</div>
+          <div className="sub">JPEG/PNG/WEBP/HEIC up to 12 MB. Saved locally on this device.</div>
+          <div className="drop-actions">
+            <button className="btn ghost" onClick={e => { e.stopPropagation(); cameraRef.current?.click(); }}>📷 Take a photo</button>
+          </div>
+          <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={e => { handleFiles([...(e.target.files || [])]); e.currentTarget.value = ''; }} />
+          <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={e => { handleFiles([...(e.target.files || [])]); e.currentTarget.value = ''; }} />
+        </div>
+      )}
 
       {wardrobe.length === 0 ? (
         <div className="empty">

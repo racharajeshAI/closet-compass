@@ -115,6 +115,8 @@ nav{display:flex;gap:6px;margin:22px 0 6px;flex-wrap:wrap;animation:tabRowIn .5s
 .drop-actions{margin-top:14px;display:flex;justify-content:center;gap:10px}
 .drop .ico{font-size:30px;display:block;margin-bottom:10px;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
 .drop:hover .ico{transform:scale(1.15) rotate(-5deg)}
+.drop-gate{cursor:default}
+.drop-gate:hover{transform:none;box-shadow:none}
 .drop .ico{animation:dropBounce 3s ease-in-out infinite}
 @keyframes dropBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .drop:hover .ico{animation:none;transform:scale(1.15) rotate(-5deg)}
@@ -430,8 +432,8 @@ footer .di{color:#8ecfb5}
 .profile-option-info{flex:1;display:flex;flex-direction:column}
 .profile-option-name{font-size:13px;font-weight:600;color:var(--ink)}
 .profile-option-gender{font-size:10px;color:var(--ink-soft)}
-.profile-option-del{font-size:10px;color:var(--ink-soft);opacity:.4;cursor:pointer;padding:2px;border-radius:4px;transition:.15s}
-.profile-option-del:hover{opacity:1;background:rgba(0,0,0,.06)}
+.profile-option-del{font-size:11px;color:var(--ink-soft);opacity:.6;cursor:pointer;padding:4px 6px;border-radius:6px;transition:.15s;margin-left:auto}
+.profile-option-del:hover{opacity:1;background:rgba(220,50,50,.1);color:#c33}
 .profile-option-new{color:var(--ink-soft);font-size:12px;font-weight:600;justify-content:center;border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
 .profile-option-new:hover{color:var(--ink)}
 
