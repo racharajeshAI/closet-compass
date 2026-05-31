@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { STATES } from '../../../shared/lib/usStates';
 import { codeInfo } from '../../../shared/lib/weatherCodes';
 import { tempColor, bucketFor } from '../../../shared/lib/temperature';
-import type { Garment, DayForecast } from '../../../shared/types/domain';
+import type { Garment, DayForecast, WeatherSnapshot } from '../../../shared/types/domain';
 import { fetchForecast, toDays, isoDate } from '../../weather/services/weatherService';
-import { planTrip } from '../../recommendations/rules/engine';
+import { planTrip, recommendSession, buildPools, Rotator, type Pools, type Rotators } from '../../recommendations/rules/engine';
 import type { TripPlan, Occasion } from '../../recommendations/types';
 import type { SavedTrip, TripLeg } from '../../../shared/storage/tripsDb';
 import type { SkinTone } from '../../../shared/lib/skinTone';
@@ -48,6 +48,23 @@ export default function TripPlanner({ wardrobe, destination, destCoords, skinTon
   const [building, setBuilding] = useState(false);
   const [progress, setProgress] = useState('');
   const [occasion, setOccasion] = useState<Occasion>('casual');
+  // Per-session occasion overrides: key = "date-session"
+  const [sessionOccasions, setSessionOccasions] = useState<Record<string, Occasion>>({});
+
+  function getSessionOccasion(date: string, session: string): Occasion {
+    return sessionOccasions[`${date}-${session}`] || occasion;
+  }
+
+  function setSessionOccasion(date: string, session: string, occ: Occasion) {
+    setSessionOccasions(prev => ({ ...prev, [`${date}-${session}`]: occ }));
+  }
+
+  function reRecommendSession(date: string, session: string, emoji: string, w: WeatherSnapshot, newOccasion: Occasion) {
+    if (!wardrobe.length) return null;
+    const pools = buildPools(wardrobe);
+    const rot: Rotators = { top: new Rotator(), bottom: new Rotator(), outer: new Rotator(), foot: new Rotator() };
+    return recommendSession(w, session, emoji, pools, rot, skinTone, newOccasion);
+  }
 
   useEffect(() => { allTrips().then(setTrips).catch(() => {}); }, []);
   useEffect(() => {
@@ -372,7 +389,12 @@ export default function TripPlanner({ wardrobe, destination, destCoords, skinTon
                       {day.sessions.map(fs => {
                         const ps = pd?.sessions.find(x => x.session === fs.session);
                         const [label, emoji] = codeInfo(fs.code); const col = tempColor(fs.feelsLike);
-                        const items = (ps?.itemIds || []).map(byId).filter(Boolean) as Garment[];
+                        const currentOccasion = getSessionOccasion(day.date, fs.session);
+                        const override = sessionOccasions[`${day.date}-${fs.session}`];
+                        // If there's an override, re-recommend for this session
+                        const overridePlan = override ? reRecommendSession(day.date, fs.session, fs.emoji, fs, override) : null;
+                        const activePlan = overridePlan || ps;
+                        const items = (activePlan?.itemIds || []).map(byId).filter(Boolean) as Garment[];
                         return (
                           <div className="ses reveal-item" key={fs.session} style={{ animationDelay: `${(day.sessions.indexOf(fs)) * .1}s` }}>
                             <div className="top" style={{ background: col }}>
@@ -380,17 +402,22 @@ export default function TripPlanner({ wardrobe, destination, destCoords, skinTon
                               <div className="s-tmp"><b>{fs.feelsLike}°</b><span>{emoji} {label}</span></div>
                             </div>
                             <div className="body">
-                              {ps && ps.factors.length > 0 && <div className="factors">{ps.factors.map((f, i) => <span className="factor" key={i}>{f}</span>)}</div>}
+                              <div className="ses-occasion">
+                                {([['casual','Casual'],['work','Work'],['date','Date'],['gym','Gym'],['rain','Rain'],['travel','Travel'],['trek','Trek']] as const).map(([id,lbl]) => (
+                                  <button key={id} className={'ses-occ-pill' + (currentOccasion === id ? ' active' : '')} onClick={() => { setSessionOccasion(day.date, fs.session, id); }}>{lbl}</button>
+                                ))}
+                              </div>
+                              {activePlan && activePlan.factors.length > 0 && <div className="factors">{activePlan.factors.map((f, i) => <span className="factor" key={i}>{f}</span>)}</div>}
                               <div className="outfit">
                                 {items.length ? items.map(it => (
                                   <div className="oi" key={it.id}><div className="ph" role="img" aria-label={`${it.color} ${it.type}`} style={{ backgroundImage: `url('${it.image}')` }} /><div className="lbl">{it.type}</div></div>
                                 )) : <div className="nomatch">No close match on the rail — see the suggestion below.</div>}
                               </div>
-                              <div className="why" dangerouslySetInnerHTML={{ __html: ps?.why || `A ${bucketFor(fs.feelsLike)} look.` }} />
-                              {ps && ps.harmony != null && <div className="harmony" title="Color coordination score"><span className="harmony-dot" style={{ background: ps.harmony >= 70 ? '#CDE9DC' : ps.harmony >= 40 ? '#999' : '#666' }} />{ps.harmony >= 70 ? 'Color-coordinated' : ps.harmony >= 40 ? 'Decent match' : 'Bold mix'} · {ps.harmony}%</div>}
-                              {ps && ps.reuse && ps.reuse.length > 0 && <div className="reuse-warn">↻ {ps.reuse.map(r => r.name).join(', ')} {ps.reuse.length > 1 ? 'are' : 'is'} getting a lot of use — consider adding variety.</div>}
-                              {ps && <div className="colors">{ps.colors}<span className="pal">{ps.palette.map((h, i) => <i key={i} style={{ background: h }} />)}</span></div>}
-                              <div className="suggest"><b>If you'd rather not / don't have it</b>{ps?.suggestion}</div>
+                              <div className="why" dangerouslySetInnerHTML={{ __html: activePlan?.why || `A ${bucketFor(fs.feelsLike)} look.` }} />
+                              {activePlan && activePlan.harmony != null && <div className="harmony" title="Color coordination score"><span className="harmony-dot" style={{ background: activePlan.harmony >= 70 ? '#CDE9DC' : activePlan.harmony >= 40 ? '#999' : '#666' }} />{activePlan.harmony >= 70 ? 'Color-coordinated' : activePlan.harmony >= 40 ? 'Decent match' : 'Bold mix'} · {activePlan.harmony}%</div>}
+                              {activePlan && activePlan.reuse && activePlan.reuse.length > 0 && <div className="reuse-warn">↻ {activePlan.reuse.map(r => r.name).join(', ')} {activePlan.reuse.length > 1 ? 'are' : 'is'} getting a lot of use — consider adding variety.</div>}
+                              {activePlan && <div className="colors">{activePlan.colors}<span className="pal">{activePlan.palette.map((h, i) => <i key={i} style={{ background: h }} />)}</span></div>}
+                              <div className="suggest"><b>If you'd rather not / don't have it</b>{activePlan?.suggestion}</div>
                             </div>
                           </div>
                         );

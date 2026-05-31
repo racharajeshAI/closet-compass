@@ -40,10 +40,10 @@ export class Rotator {
   allCounts(): Map<string, number> { return this.used; }
 }
 
-interface Pools { tops: Garment[]; bottoms: Garment[]; outers: Garment[]; foots: Garment[]; }
-interface Rotators { top: Rotator; bottom: Rotator; outer: Rotator; foot: Rotator; }
+export interface Pools { tops: Garment[]; bottoms: Garment[]; outers: Garment[]; foots: Garment[]; }
+export interface Rotators { top: Rotator; bottom: Rotator; outer: Rotator; foot: Rotator; }
 
-function buildPools(wardrobe: Garment[]): Pools {
+export function buildPools(wardrobe: Garment[]): Pools {
   const inCat = (c: Category) => wardrobe.filter(g => effCat(g) === c);
   return {
     tops: [...inCat('top'), ...inCat('dress')],
