@@ -77,8 +77,8 @@ nav{display:flex;gap:6px;margin:22px 0 6px;flex-wrap:wrap;animation:tabRowIn .5s
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 
 /* Stagger reveal */
-.reveal-item{opacity:0;transform:translateY(20px);transition:opacity .5s cubic-bezier(.2,.7,.2,1),transform .5s cubic-bezier(.2,.7,.2,1)}
-.reveal-item.visible{opacity:1;transform:none}
+.reveal-item{opacity:0;transform:translateY(20px);animation:revealIn .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes revealIn{to{opacity:1;transform:none}}
 
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:30px 0 16px;flex-wrap:wrap}
 .sec-head h2{font-family:"Fraunces";font-weight:600;font-size:clamp(22px,3vw,30px);letter-spacing:-.01em}
