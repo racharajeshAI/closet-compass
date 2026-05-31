@@ -1,56 +1,80 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
-    <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f5c542"/>
-      <stop offset="100%" stop-color="#e8a317"/>
+    <linearGradient id="map" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0e6d0"/>
+      <stop offset="100%" stop-color="#e0d0b0"/>
     </linearGradient>
-    <linearGradient id="mint" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#b8e0d0"/>
-      <stop offset="100%" stop-color="#8ecfb5"/>
+    <linearGradient id="needle-light" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0e6d0"/>
+      <stop offset="100%" stop-color="#d4c4a0"/>
     </linearGradient>
   </defs>
 
-  <!-- Soft circle background -->
-  <circle cx="60" cy="60" r="56" fill="#faf9f7" stroke="#e8e8e8" stroke-width="1"/>
-  <circle cx="60" cy="60" r="53" stroke="#111" stroke-width="1.2" fill="none"/>
+  <!-- Outer dark green circle -->
+  <circle cx="60" cy="60" r="56" fill="#2d5a3d"/>
+  <circle cx="60" cy="60" r="53" fill="none" stroke="#1e3f2b" stroke-width="1.5"/>
 
-  <!-- Sun — top right, partially behind hanger -->
-  <g transform="translate(72,36)">
-    <!-- Sun rays -->
-    <g stroke="#e8a317" stroke-width="2" stroke-linecap="round" opacity=".7">
-      <line x1="0" y1="-18" x2="0" y2="-13"/>
-      <line x1="12.7" y1="-12.7" x2="9.2" y2="-9.2"/>
-      <line x1="18" y1="0" x2="13" y2="0"/>
-      <line x1="12.7" y1="12.7" x2="9.2" y2="9.2"/>
-      <line x1="0" y1="18" x2="0" y2="13"/>
-      <line x1="-12.7" y1="12.7" x2="-9.2" y2="9.2"/>
-      <line x1="-18" y1="0" x2="-13" y2="0"/>
-      <line x1="-12.7" y1="-12.7" x2="-9.2" y2="-9.2"/>
-    </g>
-    <!-- Sun body -->
-    <circle cx="0" cy="0" r="10" fill="url(#sun)" stroke="#d4940a" stroke-width=".8"/>
+  <!-- Compass ring — lighter green inner -->
+  <circle cx="60" cy="60" r="48" fill="#3a6b4c"/>
+  <circle cx="60" cy="60" r="45" fill="#2d5a3d"/>
+
+  <!-- Degree ticks around the ring -->
+  <g stroke="#6b9b7a" stroke-width="1" stroke-linecap="round" opacity=".5">
+    <!-- Major ticks (N, E, S, W) -->
+    <line x1="60" y1="14" x2="60" y2="20"/>
+    <line x1="60" y1="100" x2="60" y2="106"/>
+    <line x1="14" y1="60" x2="20" y2="60"/>
+    <line x1="100" y1="60" x2="106" y2="60"/>
+    <!-- Minor ticks -->
+    <line x1="60" y1="14" x2="60" y2="17" transform="rotate(30 60 60)"/>
+    <line x1="60" y1="14" x2="60" y2="17" transform="rotate(60 60 60)"/>
+    <line x1="60" y1="14" x2="60" y2="17" transform="rotate(120 60 60)"/>
+    <line x1="60" y1="14" x2="60" y2="17" transform="rotate(150 60 60)"/>
+    <line x1="60" y1="14" x2="60" y2="17" transform="rotate(210 60 60)"/>
+    <line x1="60" y1="14" x2="60" y2="17" transform="rotate(240 60 60)"/>
+    <line x1="60" y1="14" x2="60" y2="17" transform="rotate(300 60 60)"/>
+    <line x1="60" y1="14" x2="60" y2="17" transform="rotate(330 60 60)"/>
   </g>
 
-  <!-- Hanger — centered, elegant -->
-  <g transform="translate(48,58)" stroke="#111" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <!-- Hook -->
-    <path d="M12 -18 C12 -26, 0 -30, 0 -22 C0 -16, 6 -14, 12 -18"/>
-    <!-- Shoulders -->
-    <path d="M12 -18 L-4 6"/>
-    <path d="M12 -18 L28 6"/>
-    <!-- Bottom bar -->
-    <path d="M-4 6 C-2 10, 26 10, 28 6"/>
+  <!-- Cardinal letters -->
+  <text x="60" y="28" text-anchor="middle" font-family="Georgia, serif" font-size="7" font-weight="600" fill="#8bbf9e" opacity=".7">N</text>
+  <text x="95" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="6" font-weight="600" fill="#8bbf9e" opacity=".5">E</text>
+  <text x="60" y="100" text-anchor="middle" font-family="Georgia, serif" font-size="6" font-weight="600" fill="#8bbf9e" opacity=".5">S</text>
+  <text x="25" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="6" font-weight="600" fill="#8bbf9e" opacity=".5">W</text>
+
+  <!-- Folded maps — two overlapping beige rectangles -->
+  <g transform="translate(60,65)">
+    <!-- Back map -->
+    <rect x="-18" y="-12" width="28" height="20" rx="2" fill="url(#map)" stroke="#c4a878" stroke-width=".5" transform="rotate(-12)"/>
+    <!-- Map fold line -->
+    <line x1="-10" y1="-12" x2="-10" y2="8" stroke="#c4a878" stroke-width=".3" transform="rotate(-12)" opacity=".5"/>
+    <!-- Front map -->
+    <rect x="-10" y="-8" width="28" height="20" rx="2" fill="url(#map)" stroke="#c4a878" stroke-width=".5" transform="rotate(8)"/>
+    <!-- Map fold line -->
+    <line x1="4" y1="-8" x2="4" y2="12" stroke="#c4a878" stroke-width=".3" transform="rotate(8)" opacity=".5"/>
+    <!-- Tiny detail lines on maps -->
+    <line x1="-6" y1="-2" x2="6" y2="-4" stroke="#c4a878" stroke-width=".3" transform="rotate(8)" opacity=".4"/>
+    <line x1="-4" y1="2" x2="10" y2="0" stroke="#c4a878" stroke-width=".3" transform="rotate(8)" opacity=".4"/>
   </g>
 
-  <!-- Small cloud — left side, subtle -->
-  <g transform="translate(30,38)" fill="#ddd" opacity=".45">
-    <ellipse cx="0" cy="0" rx="10" ry="6"/>
-    <ellipse cx="7" cy="-2" rx="7" ry="5"/>
-    <ellipse cx="-5" cy="-1" rx="6" ry="4"/>
+  <!-- Compass needle — pointing upper right -->
+  <g transform="translate(60,58)">
+    <!-- North half (light beige) -->
+    <polygon points="0,-28 3,-4 0,0 -3,-4" fill="url(#needle-light)" stroke="#b8a070" stroke-width=".4"/>
+    <!-- South half (darker green) -->
+    <polygon points="0,28 3,4 0,0 -3,4" fill="#1e3f2b" stroke="#1e3f2b" stroke-width=".3"/>
+    <!-- Center hub -->
+    <circle r="4.5" fill="#2d5a3d" stroke="#6b9b7a" stroke-width="1"/>
+    <circle r="2" fill="#8bbf9e"/>
+    <circle r=".8" fill="#2d5a3d"/>
   </g>
 
-  <!-- Tiny clothespin accent on hanger -->
-  <g transform="translate(48,58)" stroke="#8ecfb5" stroke-width="1.5" fill="none" stroke-linecap="round">
-    <circle cx="12" cy="-18" r="3.5" fill="url(#mint)" stroke="#8ecfb5" stroke-width="1"/>
+  <!-- Hanger hook — at the top, integrated into the circle -->
+  <g transform="translate(60,6)" stroke="#8bbf9e" stroke-width="2" fill="none" stroke-linecap="round">
+    <!-- Hook curve -->
+    <path d="M0 0 C0 -4, 5 -6, 5 -2 C5 2, 1 3, 0 0"/>
   </g>
+
+  <!-- Subtle inner glow -->
+  <circle cx="60" cy="60" r="30" fill="none" stroke="#6b9b7a" stroke-width=".3" opacity=".15"/>
 </svg>
