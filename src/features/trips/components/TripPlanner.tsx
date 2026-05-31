@@ -5,7 +5,7 @@ import { tempColor, bucketFor } from '../../../shared/lib/temperature';
 import type { Garment, DayForecast } from '../../../shared/types/domain';
 import { fetchForecast, toDays, isoDate } from '../../weather/services/weatherService';
 import { planTrip } from '../../recommendations/rules/engine';
-import type { TripPlan } from '../../recommendations/types';
+import type { TripPlan, Occasion } from '../../recommendations/types';
 import type { SavedTrip, TripLeg } from '../../../shared/storage/tripsDb';
 import type { SkinTone } from '../../../shared/lib/skinTone';
 import type { Profile } from '../../../shared/lib/profile';
@@ -47,6 +47,7 @@ export default function TripPlanner({ wardrobe, destination, destCoords, skinTon
   const [legs, setLegs] = useState<TripLeg[]>([emptyLeg(0)]);
   const [building, setBuilding] = useState(false);
   const [progress, setProgress] = useState('');
+  const [occasion, setOccasion] = useState<Occasion>('casual');
 
   useEffect(() => { allTrips().then(setTrips).catch(() => {}); }, []);
   useEffect(() => {
@@ -133,7 +134,7 @@ export default function TripPlanner({ wardrobe, destination, destCoords, skinTon
 
       if (fc) {
         const days = toDays(fc);
-        const plan = planTrip(wardrobe, days, leg.from, leg.to, skinTone);
+        const plan = planTrip(wardrobe, days, leg.from, leg.to, skinTone, occasion);
         built.push({ ...leg, plan, days, note });
       } else {
         built.push({ ...leg, note });
@@ -268,6 +269,15 @@ export default function TripPlanner({ wardrobe, destination, destCoords, skinTon
             </div>
           ))}
 
+          <div className="occasion-picker" style={{ marginTop: 18, marginBottom: 14 }}>
+            <label className="occasion-label">What are you dressing for?</label>
+            <div className="occasion-pills">
+              {([['casual','Casual'],['work','Work'],['date','Date night'],['gym','Walk / gym'],['rain','Rainy day'],['travel','Travel'],['trek','Trek / hiking']] as const).map(([id,label]) => (
+                <button key={id} className={'occasion-pill' + (occasion === id ? ' active' : '')} onClick={() => setOccasion(id)}>{label}</button>
+              ))}
+            </div>
+          </div>
+
           <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
             <button className="btn ghost" onClick={addLeg}>＋ Add another leg</button>
             <button className="btn" style={{ flex: 1, justifyContent: 'center' }} disabled={building} onClick={buildTrip}>
@@ -294,6 +304,15 @@ export default function TripPlanner({ wardrobe, destination, destCoords, skinTon
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn ghost" onClick={() => setView('list')}>← All trips</button>
+        </div>
+      </div>
+
+      <div className="occasion-picker" style={{ marginBottom: 20 }}>
+        <label className="occasion-label">What are you dressing for?</label>
+        <div className="occasion-pills">
+          {([['casual','Casual'],['work','Work'],['date','Date night'],['gym','Walk / gym'],['rain','Rainy day'],['travel','Travel'],['trek','Trek / hiking']] as const).map(([id,label]) => (
+            <button key={id} className={'occasion-pill' + (occasion === id ? ' active' : '')} onClick={() => setOccasion(id)}>{label}</button>
+          ))}
         </div>
       </div>
 

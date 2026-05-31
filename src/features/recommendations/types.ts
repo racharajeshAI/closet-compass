@@ -13,10 +13,13 @@ export interface PackItem {
   image: string; warmth: string; daysUsed: number; totalSessions: number;
 }
 export interface PlanDay { date: string; label: string; sessions: OutfitSession[]; }
+export type Occasion = 'casual' | 'work' | 'date' | 'gym' | 'rain' | 'travel' | 'trek';
+
 export interface TripPlan {
   overview: string;
   packingList: string[];
   packItems: PackItem[];
   extras: string[];
   days: PlanDay[];
+  occasion?: Occasion;
 }

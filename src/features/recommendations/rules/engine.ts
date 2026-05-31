@@ -5,7 +5,7 @@ import { codeInfo, isRain, isSnow } from '../../../shared/lib/weatherCodes';
 import { bucketFor, SUITABLE } from '../../../shared/lib/temperature';
 import { COLOR_TIP, PALETTE, factorsFor, wantsOuter } from './weatherRules';
 import { pickColorCoordinated, outfitHarmony, suggestColorFor } from './colorCoordination';
-import type { OutfitSession, PlanDay, TripPlan, PackItem } from '../types';
+import type { OutfitSession, PlanDay, TripPlan, PackItem, Occasion } from '../types';
 import type { SkinTone } from '../../../shared/lib/skinTone';
 
 /** Infer the real slot from TYPE, falling back to stored category — robust to mis-tagging. */
@@ -57,7 +57,7 @@ const suitable = (items: Garment[], b: TempBucket, relax = true) => {
   return ok.length ? ok : (relax ? items : []);
 };
 
-function whyText(b: TempBucket, w: WeatherSnapshot, hasOuter: boolean, wantedOuter: boolean): string {
+function whyText(b: TempBucket, w: WeatherSnapshot, hasOuter: boolean, wantedOuter: boolean, occasion?: Occasion): string {
   const sky = codeInfo(w.code)[0].toLowerCase();
   const base: Record<TempBucket, string> = {
     freezing: `<b>${w.feelsLike}°F</b> feels-like under ${sky} — full cover: warm base, insulating layer and a proper coat.`,
@@ -72,10 +72,17 @@ function whyText(b: TempBucket, w: WeatherSnapshot, hasOuter: boolean, wantedOut
   else if (wantedOuter) s += ' A light layer helps if the wind picks up.';
   if (isRain(w.code) || w.precipProb >= 50) s += ' Rain is likely, so something water-resistant earns its place.';
   if (isSnow(w.code)) s += ' Snow likely — keep your core warm and your feet dry.';
+  // Occasion-specific tail
+  if (occasion === 'work') s += ' Kept polished enough for a work setting.';
+  if (occasion === 'date') s += ' A sharper cut for the evening.';
+  if (occasion === 'gym') s += ' Built for movement and breathability.';
+  if (occasion === 'rain') s += ' Practical layers that handle the wet.';
+  if (occasion === 'travel') s += ' Easy layers for long hours on the move.';
+  if (occasion === 'trek') s += ' Grip and weather protection for the trail.';
   return s;
 }
 
-function suggestion(chosen: Garment[], w: WeatherSnapshot, wantedOuter: boolean, harmony: number): string {
+function suggestion(chosen: Garment[], w: WeatherSnapshot, wantedOuter: boolean, harmony: number, occasion?: Occasion): string {
   const cats = chosen.map(effCat);
   if (!cats.includes('footwear')) return 'No footwear on your rail yet — add a pair so the look is complete.';
   if (wantedOuter && !cats.includes('outerwear')) return 'Cool/wet enough for a layer, but no suitable jacket on your rail — pack one.';
@@ -84,6 +91,12 @@ function suggestion(chosen: Garment[], w: WeatherSnapshot, wantedOuter: boolean,
   if (w.uv >= 6) return 'High UV — a cap and sunglasses are worth packing.';
   if (w.windSpeed >= 22) return 'Strong wind — a fitted windbreaker beats anything loose or flowing.';
   if (w.feelsLike >= 80) return 'Hot — the lightest, palest fabrics you own will help most.';
+  // Occasion-specific avoid tips
+  if (occasion === 'rain' && chosen.some(g => /suede|canvas/.test(g.type))) return 'Avoid suede or canvas shoes in the rain — swap for leather or waterproof.';
+  if (occasion === 'trek' && chosen.some(g => /jeans|chinos/.test(g.type))) return 'Avoid jeans or heavy cotton on the trail — swap for quick-dry or trek pants.';
+  if (occasion === 'trek' && chosen.some(g => g.type === 'sneakers' && !/trail|hiking/.test(g.name))) return 'Regular sneakers lack trail grip — trail shoes or hiking boots are safer.';
+  if (occasion === 'work' && chosen.some(g => g.formality === 'loungewear')) return 'Loungewear reads too casual for work — swap for a cleaner piece.';
+  if (occasion === 'date' && chosen.some(g => g.formality === 'loungewear')) return 'A sharper piece would work better for the evening.';
   if (harmony < 50) {
     const needed = suggestColorFor(chosen);
     return `These colours clash a bit. Adding a ${needed} piece to your wardrobe would open up cleaner combos.`;
@@ -92,7 +105,7 @@ function suggestion(chosen: Garment[], w: WeatherSnapshot, wantedOuter: boolean,
 }
 
 /** Build a single session outfit from the wardrobe for one weather snapshot. */
-export function recommendSession(w: WeatherSnapshot, session: string, emoji: string, pools: Pools, rot: Rotators, skinTone?: SkinTone | null): OutfitSession {
+export function recommendSession(w: WeatherSnapshot, session: string, emoji: string, pools: Pools, rot: Rotators, skinTone?: SkinTone | null, occasion?: Occasion): OutfitSession {
   const b = bucketFor(w.feelsLike);
   const chosen: Garment[] = [];
 
@@ -135,17 +148,17 @@ export function recommendSession(w: WeatherSnapshot, session: string, emoji: str
   return {
     session, emoji, temp: w.temp, feelsLike: w.feelsLike, code: w.code,
     itemIds: chosen.map(g => g.id),
-    why: whyText(b, w, hasOuter, wantedOuter),
+    why: whyText(b, w, hasOuter, wantedOuter, occasion),
     colors: COLOR_TIP[b],
     palette: PALETTE[b],
     factors: factorsFor(w),
-    suggestion: suggestion(chosen, w, wantedOuter, harmony),
+    suggestion: suggestion(chosen, w, wantedOuter, harmony, occasion),
     harmony: Math.round(harmony * 100),
     reuse: reuse.length ? reuse : undefined,
   };
 }
 
-export function planTrip(wardrobe: Garment[], days: DayForecast[], _from: string, to: string, skinTone?: SkinTone | null): TripPlan {
+export function planTrip(wardrobe: Garment[], days: DayForecast[], _from: string, to: string, skinTone?: SkinTone | null, occasion?: Occasion): TripPlan {
   const pools = buildPools(wardrobe);
   const rot: Rotators = { top: new Rotator(), bottom: new Rotator(), outer: new Rotator(), foot: new Rotator() };
   const usedNames = new Set<string>();
@@ -158,7 +171,7 @@ export function planTrip(wardrobe: Garment[], days: DayForecast[], _from: string
     date: day.date,
     label: day.label,
     sessions: day.sessions.map(fs => {
-      const out = recommendSession(fs, fs.session, fs.emoji, pools, rot, skinTone);
+      const out = recommendSession(fs, fs.session, fs.emoji, pools, rot, skinTone, occasion);
       out.itemIds.forEach(id => {
         const g = byId.get(id);
         if (g) usedNames.add(g.name);
@@ -204,5 +217,5 @@ export function planTrip(wardrobe: Garment[], days: DayForecast[], _from: string
   if (!wet && !snow) extras.push('a light packable layer, just in case');
 
   const packingList = [...new Set(usedNames)].slice(0, 7).concat(extras);
-  return { overview: mood, packingList, packItems, extras: [...new Set(extras)], days: planDays };
+  return { overview: mood, packingList, packItems, extras: [...new Set(extras)], days: planDays, occasion };
 }
