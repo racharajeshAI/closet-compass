@@ -8,12 +8,11 @@ import WardrobeManager from '../features/wardrobe/components/WardrobeManager';
 import WeatherDashboard from '../features/weather/components/WeatherDashboard';
 import TripPlanner from '../features/trips/components/TripPlanner';
 import SkinToneModal from '../features/wardrobe/components/SkinToneModal';
-import LandingPage from '../features/landing/LandingPage';
+
 
 type Tab = 'closet' | 'forecast' | 'trip';
 
 export default function App() {
-  const [showLanding, setShowLanding] = useState(true);
   const [tab, setTab] = useState<Tab>('closet');
   const [wardrobe, setWardrobe] = useState<Garment[]>([]);
   const [weather, setWeather] = useState<Record<string, WeatherNow>>({});
@@ -77,8 +76,6 @@ export default function App() {
   }
 
   const stamp = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-
-  if (showLanding) return <LandingPage onLaunch={() => setShowLanding(false)} />;
 
   return (
     <ErrorBoundary>
