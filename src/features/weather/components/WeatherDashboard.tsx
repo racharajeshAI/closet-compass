@@ -81,9 +81,14 @@ export default function WeatherDashboard({ weather, setWeather, onPickDestinatio
     setSearching(false);
   }
 
-  const shown = STATES.filter(s => s.name.toLowerCase().includes(query.toLowerCase()));
+  const q = query.trim().toLowerCase();
+  const shown = STATES.filter(s =>
+    s.name.toLowerCase().includes(q) ||
+    s.city.toLowerCase().includes(q) ||
+    (s.abbr && s.abbr.toLowerCase() === q)
+  );
   const hasCityResults = cities.length > 0;
-  const showStates = !hasCityResults || query.trim().length < 2;
+  const showStates = q.length < 2 || shown.length > 0;
 
   return (
     <section className="view" aria-labelledby="weather-h">
@@ -124,8 +129,8 @@ export default function WeatherDashboard({ weather, setWeather, onPickDestinatio
         </div>
       )}
 
-      {/* State cards — shown when no city search or query is short */}
-      {showStates && (
+      {/* State cards — shown when query is short or matches states */}
+      {showStates && shown.length > 0 && (
         <ul className="wgrid" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {shown.map((s, idx) => {
             const w = weather[s.name]; if (!w) return null;

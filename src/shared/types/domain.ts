@@ -19,7 +19,7 @@ export interface Garment {
   created: number;
 }
 
-export interface USState { name: string; city: string; lat: number; lon: number; }
+export interface USState { name: string; city: string; lat: number; lon: number; abbr?: string; }
 
 /** Rich, normalized weather used by the recommendation engine. */
 export interface WeatherSnapshot {
