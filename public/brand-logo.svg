@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 72" fill="none">
+  <defs>
+    <linearGradient id="needle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0e6d0"/>
+      <stop offset="100%" stop-color="#d4c4a0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Compass dial -->
+  <g transform="translate(36,36)">
+    <!-- Outer ring -->
+    <circle r="30" fill="#10291f"/>
+    <circle r="27" fill="#1a3d2c"/>
+    <circle r="24.5" fill="#10291f"/>
+    <!-- Ticks -->
+    <g stroke="#4a8a6a" stroke-width="1" stroke-linecap="round" opacity=".5">
+      <line x1="0" y1="-23" x2="0" y2="-19"/>
+      <line x1="0" y1="19" x2="0" y2="23"/>
+      <line x1="-23" y1="0" x2="-19" y2="0"/>
+      <line x1="19" y1="0" x2="23" y2="0"/>
+    </g>
+    <!-- Compass needle -->
+    <g transform="rotate(-35)">
+      <polygon points="0,-20 2.2,-3 0,0 -2.2,-3" fill="url(#needle)" stroke="#b8a070" stroke-width=".3"/>
+      <polygon points="0,20 2.2,3 0,0 -2.2,3" fill="#0a1a12"/>
+      <circle r="3" fill="#10291f" stroke="#4a8a6a" stroke-width=".8"/>
+      <circle r="1.2" fill="#6b9b7a"/>
+    </g>
+    <!-- Hanger hook at top -->
+    <g transform="translate(0,-28)" stroke="#b98135" stroke-width="2.2" fill="none" stroke-linecap="round">
+      <path d="M0 0 C0 -5, 6 -7, 6 -2.5 C6 2, 1.5 3, 0 0"/>
+    </g>
+  </g>
+
+  <!-- Text: Closet -->
+  <text x="78" y="48" font-family="'Fraunces', Georgia, serif" font-weight="900" font-size="42" fill="#10291f" letter-spacing="-1.5">Closet</text>
+
+  <!-- Accent dot -->
+  <circle cx="226" cy="42" r="4" fill="#b98135" opacity=".7"/>
+
+  <!-- Text: Compass -->
+  <text x="240" y="48" font-family="'Fraunces', Georgia, serif" font-weight="900" font-size="42" fill="#10291f" letter-spacing="-1.5">Compass</text>
+</svg>

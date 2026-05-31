@@ -55,7 +55,7 @@ header{padding:34px 0 18px;display:flex;align-items:flex-end;justify-content:spa
 .brand h1 .di{color:#8ecfb5;font-weight:400;padding:0 .08em;transition:color .3s ease,transform .3s ease;display:inline-block}
 .brand h1:hover .di{color:#7bc4a5;transform:scale(1.1)}
 .brand p{font-size:13.5px;color:var(--ink-soft);margin-top:8px;max-width:440px;line-height:1.55}
-.brand-logo-img{height:48px;width:auto;max-width:280px;display:block;margin-bottom:6px;object-fit:contain}
+.brand-logo-img{height:52px;width:auto;max-width:320px;display:block;margin-bottom:8px}
 .stamp{font-family:"Fraunces";font-style:italic;font-size:14px;color:var(--ink-soft);text-align:right;line-height:1.4}
 .stamp b{display:block;font-style:normal;font-weight:600;color:var(--clay);letter-spacing:.18em;font-size:11px;text-transform:uppercase;font-family:"Hanken Grotesk"}
 
@@ -471,7 +471,7 @@ footer .di{color:#8ecfb5}
   header{padding:24px 0 14px;gap:16px}
   .brand h1{font-size:clamp(28px,8vw,40px)}
   .brand p{font-size:12.5px;margin-top:6px}
-  .brand-logo-img{height:36px;max-width:200px}
+  .brand-logo-img{height:38px;max-width:220px}
   .stamp{font-size:12px}
   .sec-head{margin:22px 0 12px}
   .sec-head h2{font-size:20px}
