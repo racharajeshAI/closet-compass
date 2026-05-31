@@ -10,6 +10,7 @@ import type { SavedTrip, TripLeg } from '../../../shared/storage/tripsDb';
 import type { SkinTone } from '../../../shared/lib/skinTone';
 import { allTrips, putTrip, deleteTrip } from '../../../shared/storage/wardrobeDb';
 import LocationSearch from './LocationSearch';
+import ShopSuggestions from '../../recommendations/components/ShopSuggestions';
 
 interface Props {
   wardrobe: Garment[];
@@ -334,6 +335,12 @@ export default function TripPlanner({ wardrobe, destination, destCoords, skinTon
                   )}
                 </div>
               )}
+
+              {leg.plan && (() => {
+                const cats = ['top','bottom','outerwear','footwear'] as const;
+                const gaps = cats.filter(c => !leg.plan!.packItems.some(p => p.category === c));
+                return <ShopSuggestions gaps={gaps} />;
+              })()}
 
               {(leg.days || []).map(day => {
                 const pd = leg.plan!.days.find(x => x.date === day.date);
