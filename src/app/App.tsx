@@ -4,12 +4,11 @@ import { allGarments } from '../shared/storage/wardrobeDb';
 import { loadConfig, type DetectConfig } from '../features/wardrobe/services/detection';
 import { ErrorBoundary } from '../shared/components/ErrorBoundary';
 import { loadSkinTone, saveSkinTone, clearSkinTone, type SkinTone } from '../shared/lib/skinTone';
-import { loadProfile, saveProfile, type UserProfile } from '../shared/lib/profile';
+import { loadProfiles, saveProfiles, loadActiveProfileId, saveActiveProfileId, getActiveProfile, createProfile, type Profile, type Gender } from '../shared/lib/profile';
 import WardrobeManager from '../features/wardrobe/components/WardrobeManager';
 import WeatherDashboard from '../features/weather/components/WeatherDashboard';
 import TripPlanner from '../features/trips/components/TripPlanner';
 import SkinToneModal from '../features/wardrobe/components/SkinToneModal';
-
 
 type Tab = 'closet' | 'forecast' | 'trip';
 
@@ -21,11 +20,22 @@ export default function App() {
   const [destination, setDestination] = useState<string | null>(null);
   const [destCoords, setDestCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [skinTone, setSkinTone] = useState<SkinTone | null>(loadSkinTone());
-  const [profile, setProfile] = useState<UserProfile>(loadProfile());
   const [showSkinModal, setShowSkinModal] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
   const [toastOn, setToastOn] = useState(false);
   const [tabTransition, setTabTransition] = useState(false);
+
+  // Profile state
+  const [profiles, setProfiles] = useState<Profile[]>(() => loadProfiles());
+  const [activeProfile, setActiveProfile] = useState<Profile | null>(() => {
+    const saved = loadProfiles();
+    return getActiveProfile(saved);
+  });
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [showCreateProfile, setShowCreateProfile] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newGender, setNewGender] = useState<Gender>('men');
+
   useEffect(() => { allGarments().then(setWardrobe).catch(() => {}); }, []);
 
   // Stagger reveal observer
@@ -59,6 +69,7 @@ export default function App() {
 
   let timer: ReturnType<typeof setTimeout>;
   function toast(m: string) { setToastMsg(m); setToastOn(true); clearTimeout(timer); timer = setTimeout(() => setToastOn(false), 2600); }
+
   function pickDestination(name: string, lat?: number, lon?: number) {
     setDestination(name);
     setDestCoords(lat != null && lon != null ? { lat, lon } : null);
@@ -75,6 +86,40 @@ export default function App() {
       setTabTransition(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 150);
+  }
+
+  function handleCreateProfile() {
+    if (!newName.trim()) return;
+    const p = createProfile(newName, newGender);
+    const updated = [...profiles, p];
+    setProfiles(updated);
+    saveProfiles(updated);
+    setActiveProfile(p);
+    saveActiveProfileId(p.id);
+    setShowCreateProfile(false);
+    setNewName('');
+    setNewGender('men');
+    toast(`Profile "${p.name}" created`);
+  }
+
+  function handleSelectProfile(p: Profile) {
+    setActiveProfile(p);
+    saveActiveProfileId(p.id);
+    setShowProfileMenu(false);
+    toast(`Switched to ${p.name}`);
+  }
+
+  function handleDeleteProfile(id: string) {
+    if (profiles.length <= 1) { toast('Need at least one profile'); return; }
+    const updated = profiles.filter(p => p.id !== id);
+    setProfiles(updated);
+    saveProfiles(updated);
+    if (activeProfile?.id === id) {
+      const next = updated[0];
+      setActiveProfile(next);
+      saveActiveProfileId(next.id);
+    }
+    toast('Profile removed');
   }
 
   const stamp = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -94,9 +139,35 @@ export default function App() {
           <div className="stamp">
             <b>Personal Stylist</b>
             <span>{stamp}</span>
-            <div className="gender-toggle" role="group" aria-label="Profile">
-              <button className={profile.gender === 'men' ? 'active' : ''} onClick={() => { const p = { gender: 'men' as const }; setProfile(p); saveProfile(p); }}>Men</button>
-              <button className={profile.gender === 'women' ? 'active' : ''} onClick={() => { const p = { gender: 'women' as const }; setProfile(p); saveProfile(p); }}>Women</button>
+            <div className="profile-selector">
+              <button className="profile-current" onClick={() => setShowProfileMenu(!showProfileMenu)}>
+                <span className="profile-avatar">{activeProfile?.name?.charAt(0) || '?'}</span>
+                <span className="profile-name">{activeProfile?.name || 'No profile'}</span>
+                <span className="profile-arrow">{showProfileMenu ? '▲' : '▼'}</span>
+              </button>
+              {showProfileMenu && (
+                <div className="profile-dropdown">
+                  {profiles.map(p => (
+                    <button
+                      key={p.id}
+                      className={'profile-option' + (p.id === activeProfile?.id ? ' active' : '')}
+                      onClick={() => handleSelectProfile(p)}
+                    >
+                      <span className="profile-option-avatar">{p.name.charAt(0)}</span>
+                      <span className="profile-option-info">
+                        <span className="profile-option-name">{p.name}</span>
+                        <span className="profile-option-gender">{p.gender === 'women' ? 'Female' : 'Male'}</span>
+                      </span>
+                      {profiles.length > 1 && (
+                        <span className="profile-option-del" onClick={e => { e.stopPropagation(); handleDeleteProfile(p.id); }}>✕</span>
+                      )}
+                    </button>
+                  ))}
+                  <button className="profile-option profile-option-new" onClick={() => { setShowCreateProfile(true); setShowProfileMenu(false); }}>
+                    + New profile
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>
@@ -110,13 +181,38 @@ export default function App() {
         <main style={{ opacity: tabTransition ? 0 : 1, transform: tabTransition ? 'translateY(8px)' : 'none', transition: 'opacity .15s ease, transform .15s ease' }}>
           <div style={{ display: tab === 'closet' ? 'block' : 'none' }}><WardrobeManager wardrobe={wardrobe} setWardrobe={setWardrobe} config={config} setConfig={setConfig} toast={toast} skinTone={skinTone} onOpenSkinTone={() => setShowSkinModal(true)} /></div>
           <div style={{ display: tab === 'forecast' ? 'block' : 'none' }}><WeatherDashboard weather={weather} setWeather={setWeather} onPickDestination={pickDestination} /></div>
-          <div style={{ display: tab === 'trip' ? 'block' : 'none' }}><TripPlanner wardrobe={wardrobe} destination={destination} destCoords={destCoords} skinTone={skinTone} profile={profile} toast={toast} goToCloset={() => switchTab('closet')} /></div>
+          <div style={{ display: tab === 'trip' ? 'block' : 'none' }}><TripPlanner wardrobe={wardrobe} destination={destination} destCoords={destCoords} skinTone={skinTone} profile={activeProfile} toast={toast} goToCloset={() => switchTab('closet')} /></div>
         </main>
         <footer>
           <span><img src="/logo.svg" alt="" width="20" height="20" style={{ verticalAlign: 'middle', marginRight: 6, opacity: .7 }} />Closet <span className="di">⟡</span> Compass — your closet, weather-matched.</span>
           <span>Weather via Open-Meteo · Detection via your chosen provider</span>
         </footer>
         <div className={'toast' + (toastOn ? ' show' : '')} role="status" aria-live="polite">{toastMsg}</div>
+
+        {/* Create profile modal */}
+        {showCreateProfile && (
+          <div className="modal-overlay" onClick={() => setShowCreateProfile(false)}>
+            <div className="modal" onClick={e => e.stopPropagation()}>
+              <h3>New profile</h3>
+              <div className="field">
+                <label htmlFor="pname">Name</label>
+                <input id="pname" value={newName} onChange={e => setNewName(e.target.value)} placeholder="e.g. John, Caitlin" autoFocus />
+              </div>
+              <div className="field">
+                <label>Gender</label>
+                <div className="gender-pick">
+                  <button className={newGender === 'men' ? 'active' : ''} onClick={() => setNewGender('men')}>Male</button>
+                  <button className={newGender === 'women' ? 'active' : ''} onClick={() => setNewGender('women')}>Female</button>
+                </div>
+              </div>
+              <div className="modal-actions">
+                <button className="btn ghost" onClick={() => setShowCreateProfile(false)}>Cancel</button>
+                <button className="btn" onClick={handleCreateProfile} disabled={!newName.trim()}>Create</button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {showSkinModal && (
           <SkinToneModal
             current={skinTone}

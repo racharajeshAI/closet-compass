@@ -8,7 +8,7 @@ import { planTrip } from '../../recommendations/rules/engine';
 import type { TripPlan } from '../../recommendations/types';
 import type { SavedTrip, TripLeg } from '../../../shared/storage/tripsDb';
 import type { SkinTone } from '../../../shared/lib/skinTone';
-import type { UserProfile } from '../../../shared/lib/profile';
+import type { Profile } from '../../../shared/lib/profile';
 import { allTrips, putTrip, deleteTrip } from '../../../shared/storage/wardrobeDb';
 import LocationSearch from './LocationSearch';
 import ShopSuggestions from '../../recommendations/components/ShopSuggestions';
@@ -18,7 +18,7 @@ interface Props {
   destination: string | null;
   destCoords?: { lat: number; lon: number } | null;
   skinTone?: SkinTone | null;
-  profile?: UserProfile;
+  profile?: Profile | null;
   toast: (m: string) => void;
   goToCloset: () => void;
 }

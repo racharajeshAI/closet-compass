@@ -414,6 +414,41 @@ footer .di{color:#8ecfb5}
 .gender-toggle button.active{background:var(--ink);color:var(--paper)}
 .gender-toggle button:hover:not(.active){background:rgba(0,0,0,.04)}
 
+/* Profile selector */
+.profile-selector{position:relative;display:inline-block;margin-left:10px}
+.profile-current{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;transition:.2s;font:inherit}
+.profile-current:hover{border-color:rgba(0,0,0,.15)}
+.profile-avatar{width:22px;height:22px;border-radius:6px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.profile-name{font-size:12px;font-weight:600;color:var(--ink)}
+.profile-arrow{font-size:8px;color:var(--ink-soft);margin-left:2px}
+.profile-dropdown{position:absolute;top:calc(100% + 4px);right:0;z-index:200;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.1);min-width:180px;padding:4px;animation:fadeIn .15s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.profile-option{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:none;border-radius:8px;background:transparent;cursor:pointer;transition:.15s;font:inherit;text-align:left}
+.profile-option:hover{background:rgba(0,0,0,.04)}
+.profile-option.active{background:rgba(0,0,0,.05)}
+.profile-option-avatar{width:24px;height:24px;border-radius:6px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.profile-option-info{flex:1;display:flex;flex-direction:column}
+.profile-option-name{font-size:13px;font-weight:600;color:var(--ink)}
+.profile-option-gender{font-size:10px;color:var(--ink-soft)}
+.profile-option-del{font-size:10px;color:var(--ink-soft);opacity:.4;cursor:pointer;padding:2px;border-radius:4px;transition:.15s}
+.profile-option-del:hover{opacity:1;background:rgba(0,0,0,.06)}
+.profile-option-new{color:var(--ink-soft);font-size:12px;font-weight:600;justify-content:center;border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
+.profile-option-new:hover{color:var(--ink)}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:500;display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
+.modal{background:var(--card);border-radius:18px;padding:28px;max-width:340px;width:90%;box-shadow:0 16px 48px rgba(0,0,0,.15)}
+.modal h3{font-family:"Fraunces";font-weight:700;font-size:20px;margin:0 0 20px}
+.modal .field{margin-bottom:16px}
+.modal .field label{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+.modal .field input{width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:14px;background:var(--card);color:var(--ink);transition:.2s}
+.modal .field input:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px rgba(205,233,220,.15)}
+.gender-pick{display:flex;gap:6px}
+.gender-pick button{flex:1;padding:8px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;color:var(--ink)}
+.gender-pick button:hover{border-color:rgba(0,0,0,.2)}
+.gender-pick button.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.modal-actions{display:flex;gap:8px;margin-top:20px;justify-content:flex-end}
+
 @media(max-width:700px){
   nav{gap:4px;margin:16px 0 4px}
   .tab{padding:9px 14px;font-size:13px}
