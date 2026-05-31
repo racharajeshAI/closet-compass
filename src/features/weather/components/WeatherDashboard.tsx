@@ -30,12 +30,12 @@ export default function WeatherDashboard({ weather, setWeather, onPickDestinatio
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
-    if (Object.keys(weather).length) return;
+    if (Object.keys(weather).length >= 50) return;
     setLoading(true);
     fetchAllStates().then(setWeather)
       .catch(() => setError("Couldn't reach the weather service. Check your connection and revisit this tab."))
       .finally(() => setLoading(false));
-  }, []);
+  }, [weather]);
 
   // Debounced city search
   useEffect(() => {
@@ -133,14 +133,15 @@ export default function WeatherDashboard({ weather, setWeather, onPickDestinatio
       {showStates && shown.length > 0 && (
         <ul className="wgrid" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {shown.map((s, idx) => {
-            const w = weather[s.name]; if (!w) return null;
-            const [label, emoji] = codeInfo(w.code); const col = tempColor(w.temp);
+            const w = weather[s.name];
+            const [label, emoji] = w ? codeInfo(w.code) : ['—', '🌡️'];
+            const col = w ? tempColor(w.temp) : '#888';
             return (
               <li key={s.name} className={'reveal-item stagger-' + Math.min(idx + 1, 12)}>
-                <button className="wcard" onClick={() => onPickDestination(s.name)} aria-label={`${s.name}, ${w.temp} degrees, ${label}. Set as destination.`}>
+                <button className={'wcard' + (w ? '' : ' wcard--loading')} onClick={() => onPickDestination(s.name)} aria-label={`${s.name}${w ? `, ${w.temp} degrees, ${label}` : ''}. Set as destination.`}>
                   <span className="bar" style={{ background: col }} aria-hidden="true" />
                   <span className="st">{s.name}</span><span className="city">{s.city}</span>
-                  <span className="row"><span className="tmp" style={{ color: col }}>{w.temp}°</span><span className="emo" aria-hidden="true">{emoji}</span></span>
+                  <span className="row"><span className="tmp" style={{ color: col }}>{w ? `${w.temp}°` : '…'}</span><span className="emo" aria-hidden="true">{emoji}</span></span>
                   <span className="cond">{label}</span>
                 </button>
               </li>

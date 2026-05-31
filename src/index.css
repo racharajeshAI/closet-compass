@@ -167,6 +167,8 @@ nav{display:flex;gap:6px;margin:22px 0 6px;flex-wrap:wrap;animation:tabRowIn .5s
 .wcard .emo{font-size:30px;line-height:1;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
 .wcard:hover .emo{transform:scale(1.2) rotate(5deg)}
 .wcard .cond{font-size:12px;color:var(--ink-soft);margin-top:6px}
+.wcard--loading{opacity:.55;pointer-events:none}
+.wcard--loading .bar{background:#ccc !important}
 .wsearch{width:100%;max-width:340px;padding:12px 18px;border:1.5px solid var(--line);border-radius:999px;font-family:inherit;font-size:14px;background:var(--card);color:var(--ink);transition:.22s}
 .wsearch::placeholder{color:var(--ink-soft)}
 .city-results{margin-top:6px}
