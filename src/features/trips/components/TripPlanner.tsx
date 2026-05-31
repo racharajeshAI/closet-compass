@@ -289,7 +289,7 @@ export default function TripPlanner({ wardrobe, destination, destCoords, skinTon
           <div className="occasion-picker" style={{ marginTop: 18, marginBottom: 14 }}>
             <label className="occasion-label">What are you dressing for?</label>
             <div className="occasion-pills">
-              {([['casual','Casual'],['work','Work'],['date','Date night'],['gym','Walk / gym'],['rain','Rainy day'],['travel','Travel'],['trek','Trek / hiking']] as const).map(([id,label]) => (
+              {([['casual','Casual'],['work','Work'],['date','Date night'],['gym','Walk / gym'],['travel','Travel'],['trek','Trek / hiking']] as const).map(([id,label]) => (
                 <button key={id} className={'occasion-pill' + (occasion === id ? ' active' : '')} onClick={() => setOccasion(id)}>{label}</button>
               ))}
             </div>
@@ -321,15 +321,6 @@ export default function TripPlanner({ wardrobe, destination, destCoords, skinTon
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn ghost" onClick={() => setView('list')}>← All trips</button>
-        </div>
-      </div>
-
-      <div className="occasion-picker" style={{ marginBottom: 20 }}>
-        <label className="occasion-label">What are you dressing for?</label>
-        <div className="occasion-pills">
-          {([['casual','Casual'],['work','Work'],['date','Date night'],['gym','Walk / gym'],['rain','Rainy day'],['travel','Travel'],['trek','Trek / hiking']] as const).map(([id,label]) => (
-            <button key={id} className={'occasion-pill' + (occasion === id ? ' active' : '')} onClick={() => setOccasion(id)}>{label}</button>
-          ))}
         </div>
       </div>
 
@@ -403,7 +394,7 @@ export default function TripPlanner({ wardrobe, destination, destCoords, skinTon
                             </div>
                             <div className="body">
                               <div className="ses-occasion">
-                                {([['casual','Casual'],['work','Work'],['date','Date'],['gym','Gym'],['rain','Rain'],['travel','Travel'],['trek','Trek']] as const).map(([id,lbl]) => (
+                                {([['casual','Casual'],['work','Work'],['date','Date'],['gym','Gym'],['travel','Travel'],['trek','Trek']] as const).map(([id,lbl]) => (
                                   <button key={id} className={'ses-occ-pill' + (currentOccasion === id ? ' active' : '')} onClick={() => { setSessionOccasion(day.date, fs.session, id); }}>{lbl}</button>
                                 ))}
                               </div>
