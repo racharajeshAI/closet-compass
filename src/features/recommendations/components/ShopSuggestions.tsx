@@ -1,13 +1,14 @@
 import { useState } from 'react';
+import type { Gender } from '../../../shared/lib/profile';
 
 type Budget = 'low' | 'mid' | 'high';
 
 interface ShopItem {
   type: string;
   label: string;
-  low: { store: string; url: string }[];
-  mid: { store: string; url: string }[];
-  high: { store: string; url: string }[];
+  low: { store: string; getUrl: (g: Gender) => string }[];
+  mid: { store: string; getUrl: (g: Gender) => string }[];
+  high: { store: string; getUrl: (g: Gender) => string }[];
 }
 
 const SHOP_DATA: ShopItem[] = [
@@ -15,64 +16,78 @@ const SHOP_DATA: ShopItem[] = [
     type: 'top',
     label: 'Tops',
     low: [
-      { store: 'Amazon', url: 'https://www.amazon.com/s?k=mens+tshirt' },
-      { store: 'Target', url: 'https://www.target.com/c/mens-t-shirts-shirts-clothing/-/N-5xu0z' },
+      { store: 'Amazon', getUrl: g => `https://www.amazon.com/s?k=${g}+tshirt` },
+      { store: 'Target', getUrl: g => `https://www.target.com/s?searchTerm=${g}+t-shirt` },
     ],
     mid: [
-      { store: 'Uniqlo', url: 'https://www.uniqlo.com/us/en/men/t-shirts' },
-      { store: 'Patagonia', url: 'https://www.patagonia.com/shop/mens-tops' },
+      { store: 'Uniqlo', getUrl: g => `https://www.uniqlo.com/us/en/${g}/tops` },
+      { store: 'Patagonia', getUrl: () => 'https://www.patagonia.com/shop/mens-tops' },
     ],
     high: [
-      { store: 'Gucci', url: 'https://www.gucci.com/us/en/ca/men/ready-to-wear-for-men/t-shirts-for-men-c-men-readywear-tshirts' },
-      { store: 'AllSaints', url: 'https://www.allsaints.com/men/t-shirts/' },
+      { store: 'Gucci', getUrl: g => g === 'women'
+        ? 'https://www.gucci.com/us/en/ca/women/ready-to-wear-for-women/t-shirts-for-women-c-women-readywear-tshirts'
+        : 'https://www.gucci.com/us/en/ca/men/ready-to-wear-for-men/t-shirts-for-men-c-men-readywear-tshirts' },
+      { store: 'AllSaints', getUrl: g => `https://www.allsaints.com/${g}/t-shirts/` },
     ],
   },
   {
     type: 'bottom',
     label: 'Bottoms',
     low: [
-      { store: 'Amazon', url: 'https://www.amazon.com/s?k=mens+pants' },
-      { store: 'Target', url: 'https://www.target.com/c/mens-pants-jeans-bottoms-clothing/-/N-5xu19' },
+      { store: 'Amazon', getUrl: g => `https://www.amazon.com/s?k=${g}+pants` },
+      { store: 'Target', getUrl: g => `https://www.target.com/s?searchTerm=${g}+pants` },
     ],
     mid: [
-      { store: 'Uniqlo', url: 'https://www.uniqlo.com/us/en/men/pants' },
-      { store: 'Levi\'s', url: 'https://www.levi.com/US/en_US/clothing/men/jeans/c/levi_clothing_men_jeans' },
+      { store: 'Uniqlo', getUrl: g => `https://www.uniqlo.com/us/en/${g}/pants` },
+      { store: 'Levi\'s', getUrl: g => `https://www.levi.com/US/en_US/clothing/${g}/${g === 'women' ? 'pants-jeans' : 'jeans'}/c/levi_clothing_${g}_${g === 'women' ? 'pants_jeans' : 'jeans'}` },
     ],
     high: [
-      { store: 'Gucci', url: 'https://www.gucci.com/us/en/ca/men/ready-to-wear-for-men/trousers-for-men-c-men-readywear-trousers' },
-      { store: 'Acne Studios', url: 'https://www.acnestudios.com/us/en/men/trousers/' },
+      { store: 'Gucci', getUrl: g => g === 'women'
+        ? 'https://www.gucci.com/us/en/ca/women/ready-to-wear-for-women/trousers-for-women-c-women-readywear-trousers'
+        : 'https://www.gucci.com/us/en/ca/men/ready-to-wear-for-men/trousers-for-men-c-men-readywear-trousers' },
+      { store: 'Acne Studios', getUrl: g => `https://www.acnestudios.com/us/en/${g}/trousers/` },
     ],
   },
   {
     type: 'outerwear',
     label: 'Outerwear',
     low: [
-      { store: 'Amazon', url: 'https://www.amazon.com/s?k=mens+jacket' },
-      { store: 'Target', url: 'https://www.target.com/c/mens-jackets-coats-outerwear-clothing/-/N-5xu2d' },
+      { store: 'Amazon', getUrl: g => `https://www.amazon.com/s?k=${g}+jacket` },
+      { store: 'Target', getUrl: g => `https://www.target.com/s?searchTerm=${g}+jacket` },
     ],
     mid: [
-      { store: 'Patagonia', url: 'https://www.patagonia.com/shop/mens-jackets-vests' },
-      { store: 'The North Face', url: 'https://www.thenorthface.com/en-us/mens/mens-jackets-and-vests-c205206' },
+      { store: 'Patagonia', getUrl: g => g === 'women'
+        ? 'https://www.patagonia.com/shop/womens-jackets-vests'
+        : 'https://www.patagonia.com/shop/mens-jackets-vests' },
+      { store: 'The North Face', getUrl: g => g === 'women'
+        ? 'https://www.thenorthface.com/en-us/womens/womens-jackets-and-vests-c205207'
+        : 'https://www.thenorthface.com/en-us/mens/mens-jackets-and-vests-c205206' },
     ],
     high: [
-      { store: 'Gucci', url: 'https://www.gucci.com/us/en/ca/men/ready-to-wear-for-men/outerwear-for-men-c-men-readywear-outerwear' },
-      { store: 'Moncler', url: 'https://www.moncler.com/en-us/men/outerwear' },
+      { store: 'Gucci', getUrl: g => g === 'women'
+        ? 'https://www.gucci.com/us/en/ca/women/ready-to-wear-for-women/outerwear-for-women-c-women-readywear-outerwear'
+        : 'https://www.gucci.com/us/en/ca/men/ready-to-wear-for-men/outerwear-for-men-c-men-readywear-outerwear' },
+      { store: 'Moncler', getUrl: g => `https://www.moncler.com/en-us/${g}/outerwear` },
     ],
   },
   {
     type: 'footwear',
     label: 'Shoes',
     low: [
-      { store: 'Amazon', url: 'https://www.amazon.com/s?k=mens+shoes' },
-      { store: 'Target', url: 'https://www.target.com/c/mens-shoes-clothing/-/N-5xu3k' },
+      { store: 'Amazon', getUrl: g => `https://www.amazon.com/s?k=${g}+shoes` },
+      { store: 'Target', getUrl: g => `https://www.target.com/s?searchTerm=${g}+shoes` },
     ],
     mid: [
-      { store: 'Nike', url: 'https://www.nike.com/w/mens-shoes-nik1zy7ok' },
-      { store: 'Dr. Martens', url: 'https://www.drmartens.com/us/en/mens-shoes' },
+      { store: 'Nike', getUrl: g => g === 'women'
+        ? 'https://www.nike.com/w/womens-shoes-5e1x6zy7ok'
+        : 'https://www.nike.com/w/mens-shoes-nik1zy7ok' },
+      { store: 'Dr. Martens', getUrl: g => `https://www.drmartens.com/us/en/${g === 'women' ? 'womens' : 'mens'}-shoes` },
     ],
     high: [
-      { store: 'Gucci', url: 'https://www.gucci.com/us/en/ca/men/shoes-for-men-c-men-shoes' },
-      { store: 'Common Projects', url: 'https://www.commonprojects.com/collection/men' },
+      { store: 'Gucci', getUrl: g => g === 'women'
+        ? 'https://www.gucci.com/us/en/ca/women/shoes-for-women-c-women-shoes'
+        : 'https://www.gucci.com/us/en/ca/men/shoes-for-men-c-men-shoes' },
+      { store: 'Common Projects', getUrl: () => 'https://www.commonprojects.com/collection/men' },
     ],
   },
 ];
@@ -84,14 +99,13 @@ const BUDGET_LABELS: Record<Budget, { label: string; desc: string }> = {
 };
 
 interface Props {
-  /** Category gaps from the outfit plan — e.g. ['outerwear', 'footwear'] */
   gaps?: string[];
+  gender?: Gender;
 }
 
-export default function ShopSuggestions({ gaps = [] }: Props) {
+export default function ShopSuggestions({ gaps = [], gender = 'men' }: Props) {
   const [budget, setBudget] = useState<Budget>('low');
 
-  // If no gaps, show all categories
   const relevant = gaps.length > 0
     ? SHOP_DATA.filter(item => gaps.includes(item.type))
     : SHOP_DATA;
@@ -122,7 +136,7 @@ export default function ShopSuggestions({ gaps = [] }: Props) {
               {item[budget].map(link => (
                 <a
                   key={link.store}
-                  href={link.url}
+                  href={link.getUrl(gender)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="shop-link"
@@ -134,7 +148,7 @@ export default function ShopSuggestions({ gaps = [] }: Props) {
           </div>
         ))}
       </div>
-      <div className="shop-note">Prices vary. Links open retailer search pages.</div>
+      <div className="shop-note">Links open {gender === 'women' ? "women's" : "men's"} searches on each store.</div>
     </div>
   );
 }

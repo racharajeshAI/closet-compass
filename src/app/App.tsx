@@ -4,6 +4,7 @@ import { allGarments } from '../shared/storage/wardrobeDb';
 import { loadConfig, type DetectConfig } from '../features/wardrobe/services/detection';
 import { ErrorBoundary } from '../shared/components/ErrorBoundary';
 import { loadSkinTone, saveSkinTone, clearSkinTone, type SkinTone } from '../shared/lib/skinTone';
+import { loadProfile, saveProfile, type UserProfile } from '../shared/lib/profile';
 import WardrobeManager from '../features/wardrobe/components/WardrobeManager';
 import WeatherDashboard from '../features/weather/components/WeatherDashboard';
 import TripPlanner from '../features/trips/components/TripPlanner';
@@ -20,6 +21,7 @@ export default function App() {
   const [destination, setDestination] = useState<string | null>(null);
   const [destCoords, setDestCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [skinTone, setSkinTone] = useState<SkinTone | null>(loadSkinTone());
+  const [profile, setProfile] = useState<UserProfile>(loadProfile());
   const [showSkinModal, setShowSkinModal] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
   const [toastOn, setToastOn] = useState(false);
@@ -89,7 +91,14 @@ export default function App() {
             </div>
             <p>Photograph your wardrobe once. We read every garment, then dress you for the road — by city, by day, by the hour of light.</p>
           </div>
-          <div className="stamp"><b>Personal Stylist</b><span>{stamp}</span></div>
+          <div className="stamp">
+            <b>Personal Stylist</b>
+            <span>{stamp}</span>
+            <div className="gender-toggle" role="group" aria-label="Profile">
+              <button className={profile.gender === 'men' ? 'active' : ''} onClick={() => { const p = { gender: 'men' as const }; setProfile(p); saveProfile(p); }}>Men</button>
+              <button className={profile.gender === 'women' ? 'active' : ''} onClick={() => { const p = { gender: 'women' as const }; setProfile(p); saveProfile(p); }}>Women</button>
+            </div>
+          </div>
         </header>
         <nav aria-label="Sections">
           {([['closet', '01', 'The Closet', wardrobe.length], ['forecast', '02', 'The Forecast', 0], ['trip', '03', 'The Trip', 0]] as const).map(([id, num, label, count]) => (
@@ -101,7 +110,7 @@ export default function App() {
         <main style={{ opacity: tabTransition ? 0 : 1, transform: tabTransition ? 'translateY(8px)' : 'none', transition: 'opacity .15s ease, transform .15s ease' }}>
           <div style={{ display: tab === 'closet' ? 'block' : 'none' }}><WardrobeManager wardrobe={wardrobe} setWardrobe={setWardrobe} config={config} setConfig={setConfig} toast={toast} skinTone={skinTone} onOpenSkinTone={() => setShowSkinModal(true)} /></div>
           <div style={{ display: tab === 'forecast' ? 'block' : 'none' }}><WeatherDashboard weather={weather} setWeather={setWeather} onPickDestination={pickDestination} /></div>
-          <div style={{ display: tab === 'trip' ? 'block' : 'none' }}><TripPlanner wardrobe={wardrobe} destination={destination} destCoords={destCoords} skinTone={skinTone} toast={toast} goToCloset={() => switchTab('closet')} /></div>
+          <div style={{ display: tab === 'trip' ? 'block' : 'none' }}><TripPlanner wardrobe={wardrobe} destination={destination} destCoords={destCoords} skinTone={skinTone} profile={profile} toast={toast} goToCloset={() => switchTab('closet')} /></div>
         </main>
         <footer>
           <span><img src="/logo.svg" alt="" width="20" height="20" style={{ verticalAlign: 'middle', marginRight: 6, opacity: .7 }} />Closet <span className="di">⟡</span> Compass — your closet, weather-matched.</span>
