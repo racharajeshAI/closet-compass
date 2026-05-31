@@ -9,6 +9,7 @@ import type { TripPlan } from '../../recommendations/types';
 import type { SavedTrip, TripLeg } from '../../../shared/storage/tripsDb';
 import type { SkinTone } from '../../../shared/lib/skinTone';
 import { allTrips, putTrip, deleteTrip } from '../../../shared/storage/wardrobeDb';
+import LocationSearch from './LocationSearch';
 
 interface Props {
   wardrobe: Garment[];
@@ -256,8 +257,8 @@ export default function TripPlanner({ wardrobe, destination, destCoords, skinTon
                 {legs.length > 1 && <button className="leg-remove" onClick={() => removeLeg(leg.id)} aria-label="Remove leg">✕</button>}
               </div>
               <div className="form">
-                <div className="field"><label>From</label><select value={leg.from} onChange={e => patchLeg(leg.id, 'from', e.target.value)}>{STATES.map(s => <option key={s.name}>{s.name}</option>)}</select></div>
-                <div className="field"><label>To</label><select value={leg.to} onChange={e => patchLeg(leg.id, 'to', e.target.value)}>{STATES.map(s => <option key={s.name}>{s.name}</option>)}</select></div>
+                <div className="field"><LocationSearch label="From" value={leg.from} onChange={(name, coords) => { patchLeg(leg.id, 'from', name); if (coords) coordsCache.current.set(name, coords); }} /></div>
+                <div className="field"><LocationSearch label="To" value={leg.to} onChange={(name, coords) => { patchLeg(leg.id, 'to', name); if (coords) coordsCache.current.set(name, coords); }} /></div>
                 <div className="field"><label>Depart</label><input type="date" value={leg.start} onChange={e => patchLeg(leg.id, 'start', e.target.value)} /></div>
                 <div className="field"><label>Return</label><input type="date" value={leg.end} onChange={e => patchLeg(leg.id, 'end', e.target.value)} /></div>
               </div>
