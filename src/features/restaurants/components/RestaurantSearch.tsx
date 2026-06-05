@@ -40,6 +40,7 @@ export default function RestaurantSearch({ wardrobe, weather, skinTone, config, 
   const [loadingRestaurant, setLoadingRestaurant] = useState(false);
   const [restaurantSuggestions, setRestaurantSuggestions] = useState<any[]>([]);
   const [showRestaurantDropdown, setShowRestaurantDropdown] = useState(false);
+  const [searchingRestaurants, setSearchingRestaurants] = useState(false);
 
   const [selectedOccasion, setSelectedOccasion] = useState<RestaurantOccasion | null>(null);
   const [outfit, setOutfit] = useState<OutfitSession | null>(null);
@@ -53,12 +54,8 @@ export default function RestaurantSearch({ wardrobe, weather, skinTone, config, 
   // Close dropdowns on outside click
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (cityDropdownRef.current && !cityDropdownRef.current.contains(e.target as Node)) {
-        setShowCityDropdown(false);
-      }
-      if (restaurantDropdownRef.current && !restaurantDropdownRef.current.contains(e.target as Node)) {
-        setShowRestaurantDropdown(false);
-      }
+      if (cityDropdownRef.current && !cityDropdownRef.current.contains(e.target as Node)) setShowCityDropdown(false);
+      if (restaurantDropdownRef.current && !restaurantDropdownRef.current.contains(e.target as Node)) setShowRestaurantDropdown(false);
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
@@ -88,44 +85,47 @@ export default function RestaurantSearch({ wardrobe, weather, skinTone, config, 
     setTimeout(() => restaurantInputRef.current?.focus(), 100);
   }
 
-  // ── Restaurant search (OpenStreetMap Overpass, free) ──────────────────────
+  // ── Restaurant search (Nominatim + fallback) ──────────────────────────────
   async function searchRestaurants(q: string) {
     if (q.trim().length < 2 || !cityCoords) { setRestaurantSuggestions([]); return; }
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     searchTimerRef.current = setTimeout(async () => {
+      setSearchingRestaurants(true);
       try {
         const { lat, lon } = cityCoords;
-        const safe = q.replace(/"/g, '').replace(/[\[\](){}*+?^$|\\.]/g, '\\$&');
-        const query = `[out:json][timeout:5];node["amenity"="restaurant"]["name"~"${safe}",i](around:15000,${lat},${lon});out 10;`;
-        const res = await fetch('https://overpass-api.de/api/interpreter', {
-          method: 'POST',
-          body: `data=${encodeURIComponent(query)}`,
+        // Nominatim search for restaurants near city
+        const bbox = `${lon - 0.2},${lat - 0.2},${lon + 0.2},${lat + 0.2}`;
+        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q + ' restaurant ' + city.split(',')[0])}&viewbox=${bbox}&bounded=1&limit=6&addressdetails=1`;
+        const res = await fetch(url, {
+          headers: { 'Accept': 'application/json', 'User-Agent': 'ClosetCompass/1.0' },
         });
         const data = await res.json();
-        const results = (data.elements || []).map((el: any) => ({
-          id: el.id,
-          name: el.tags?.name || 'Unknown',
-          cuisine: el.tags?.cuisine || '',
-          lat: el.lat,
-          lon: el.lon,
-          addr: el.tags?.['addr:street']
-            ? `${el.tags['addr:street']}${el.tags['addr:housenumber'] ? ' ' + el.tags['addr:housenumber'] : ''}`
-            : '',
-        }));
-        // Deduplicate by name
-        const seen = new Set<string>();
-        const deduped = results.filter((r: any) => {
-          const key = r.name.toLowerCase();
-          if (seen.has(key)) return false;
-          seen.add(key);
-          return true;
-        });
-        setRestaurantSuggestions(deduped);
+        const results = (data || [])
+          .filter((el: any) => el.type === 'restaurant' || el.type === 'amenity' || el.class === 'amenity' || el.display_name?.toLowerCase().includes('restaurant'))
+          .map((el: any) => ({
+            id: el.place_id || Math.random(),
+            name: el.display_name?.split(',').slice(0, 2).join(',').trim() || q,
+            cuisine: el.type || 'restaurant',
+            lat: parseFloat(el.lat),
+            lon: parseFloat(el.lon),
+            addr: '',
+          }));
+
+        // Always add the typed name as first option (in case OSM doesn't have it)
+        const typedOption = { id: 'typed', name: q, cuisine: 'Restaurant', lat: lat, lon: lon, addr: '' };
+        const allResults = results.length > 0 ? results : [typedOption];
+
+        setRestaurantSuggestions(allResults);
         setShowRestaurantDropdown(true);
-      } catch {
-        setRestaurantSuggestions([]);
+      } catch (err) {
+        console.error('Restaurant search error:', err);
+        // Fallback: just show the typed name
+        setRestaurantSuggestions([{ id: 'typed', name: q, cuisine: 'Restaurant', lat: cityCoords.lat, lon: cityCoords.lon, addr: '' }]);
+        setShowRestaurantDropdown(true);
+      } finally {
+        setSearchingRestaurants(false);
       }
-    }, 300);
+    }, 350);
   }
 
   function selectRestaurantFromList(r: any) {
@@ -285,29 +285,30 @@ If you don't know the specific restaurant, make a reasonable guess based on the 
             <div style={{ display: 'flex', gap: 8 }}>
               <input
                 ref={restaurantInputRef} id="restaurant-name" type="text" value={restaurantName} autoComplete="off"
-                placeholder="Search restaurant name..."
+                placeholder="Type restaurant name..."
                 style={{ flex: 1 }}
                 onChange={e => {
                   setRestaurantName(e.target.value);
                   setRestaurantDetails(null);
-                  searchRestaurants(e.target.value);
+                  if (e.target.value.trim().length >= 2) searchRestaurants(e.target.value);
+                  else { setRestaurantSuggestions([]); setShowRestaurantDropdown(false); }
                 }}
-                onFocus={() => restaurantSuggestions.length > 0 && setShowRestaurantDropdown(true)}
+                onFocus={() => { if (restaurantName.trim().length >= 2) searchRestaurants(restaurantName); }}
                 onKeyDown={e => e.key === 'Enter' && fetchRestaurantDetails()}
               />
               <button className="btn" onClick={fetchRestaurantDetails} disabled={!restaurantName.trim() || loadingRestaurant} style={{ whiteSpace: 'nowrap' }}>
-                {loadingRestaurant ? '⏳ Loading...' : '🔍 Find Vibe'}
+                {loadingRestaurant ? '⏳' : '🔍 Find Vibe'}
               </button>
             </div>
-            {/* Autocomplete dropdown from OpenStreetMap */}
+            {/* Autocomplete dropdown */}
             {showRestaurantDropdown && restaurantSuggestions.length > 0 && (
               <div className="restaurant-dropdown" ref={restaurantDropdownRef}>
-                {restaurantSuggestions.map((r: any) => (
-                  <button key={r.id} className="restaurant-option" onClick={() => selectRestaurantFromList(r)}>
-                    <span className="restaurant-emoji">🍽️</span>
+                {restaurantSuggestions.map((r: any, i: number) => (
+                  <button key={r.id || i} className="restaurant-option" onClick={() => selectRestaurantFromList(r)}>
+                    <span className="restaurant-emoji">{r.id === 'typed' ? '✏️' : '🍽️'}</span>
                     <span className="restaurant-info">
                       <span className="restaurant-name">{r.name}</span>
-                      <span className="restaurant-vibe">{r.cuisine || 'Restaurant'}{r.addr ? ` · ${r.addr}` : ''}</span>
+                      <span className="restaurant-vibe">{r.id === 'typed' ? `Search "${r.name}"` : (r.cuisine || 'Restaurant')}{r.addr ? ` · ${r.addr}` : ''}</span>
                     </span>
                   </button>
                 ))}
