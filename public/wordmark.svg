@@ -1,44 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 72" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 80" fill="none">
   <defs>
-    <linearGradient id="map" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="needle-grad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#f0e6d0"/>
-      <stop offset="100%" stop-color="#e0d0b0"/>
+      <stop offset="100%" stop-color="#c4a878"/>
+    </linearGradient>
+    <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3a6b4c"/>
+      <stop offset="100%" stop-color="#2d5a3d"/>
     </linearGradient>
   </defs>
 
-  <!-- Compass with hanger mark -->
-  <g transform="translate(36,36)">
+  <!-- ── Compass Icon ──────────────────────────────────────────────────── -->
+  <g transform="translate(36,40)">
     <!-- Outer ring -->
-    <circle r="28" fill="#2d5a3d"/>
-    <circle r="25" fill="#3a6b4c"/>
-    <circle r="23" fill="#2d5a3d"/>
+    <circle r="28" fill="url(#ring-grad)" stroke="#1e3f2b" stroke-width="1"/>
+    <!-- Inner ring -->
+    <circle r="24" fill="#2d5a3d" stroke="#4a7d5e" stroke-width=".4" opacity=".6"/>
+    <!-- Face -->
+    <circle r="20" fill="#253d30"/>
+
     <!-- Ticks -->
-    <g stroke="#6b9b7a" stroke-width=".8" stroke-linecap="round" opacity=".5">
-      <line x1="0" y1="-22" x2="0" y2="-19"/>
-      <line x1="0" y1="19" x2="0" y2="22"/>
-      <line x1="-22" y1="0" x2="-19" y2="0"/>
-      <line x1="19" y1="0" x2="22" y2="0"/>
+    <g stroke="#6b9b7a" stroke-width="1" stroke-linecap="round" opacity=".5">
+      <line x1="0" y1="-22" x2="0" y2="-17"/>
+      <line x1="0" y1="17" x2="0" y2="22"/>
+      <line x1="-22" y1="0" x2="-17" y2="0"/>
+      <line x1="17" y1="0" x2="22" y2="0"/>
     </g>
-    <!-- Maps -->
-    <g transform="translate(0,3)">
-      <rect x="-6" y="-4" width="10" height="7" rx="1" fill="url(#map)" stroke="#c4a878" stroke-width=".3" transform="rotate(-8)"/>
-      <rect x="-3" y="-3" width="10" height="7" rx="1" fill="url(#map)" stroke="#c4a878" stroke-width=".3" transform="rotate(6)"/>
-    </g>
+
+    <!-- Cardinal letters -->
+    <text x="0" y="-13" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="4.5" font-weight="700" fill="#8bbf9e" opacity=".8">N</text>
+    <text x="15" y="2" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="3.5" font-weight="500" fill="#6b9b7a" opacity=".5">E</text>
+    <text x="0" y="17" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="3.5" font-weight="500" fill="#6b9b7a" opacity=".5">S</text>
+    <text x="-15" y="2" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="3.5" font-weight="500" fill="#6b9b7a" opacity=".5">W</text>
+
     <!-- Needle -->
-    <g>
-      <polygon points="0,-18 1.8,-2 0,0 -1.8,-2" fill="#f0e6d0" stroke="#b8a070" stroke-width=".3"/>
-      <polygon points="0,18 1.8,2 0,0 -1.8,2" fill="#1e3f2b"/>
-      <circle r="2.5" fill="#2d5a3d" stroke="#6b9b7a" stroke-width=".6"/>
-      <circle r="1" fill="#8bbf9e"/>
+    <g transform="rotate(-35)">
+      <polygon points="0,-16 1.8,-2.5 0,.5 -1.8,-2.5" fill="url(#needle-grad)" stroke="#b8a070" stroke-width=".3"/>
+      <polygon points="0,16 1.8,2.5 0,.5 -1.8,2.5" fill="#1a2e24"/>
+      <circle r="2.8" fill="#2d5a3d" stroke="#6b9b7a" stroke-width=".6"/>
+      <circle r="1.2" fill="#8bbf9e"/>
+      <circle r=".5" fill="#2d5a3d"/>
     </g>
-    <!-- Hook -->
-    <g transform="translate(0,-26)" stroke="#8bbf9e" stroke-width="1.5" fill="none" stroke-linecap="round">
-      <path d="M0 0 C0 -3, 4 -4.5, 4 -1.5 C4 1.5, 1 2, 0 0"/>
+
+    <!-- Hanger hook -->
+    <g transform="translate(0,-24)" stroke="#b98135" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".85">
+      <path d="M0 .8 C0 -2, 4 -3.2, 4 -1 C4 1.5, 1 2.2, 0 .8"/>
     </g>
   </g>
 
-  <!-- Text -->
-  <text x="78" y="49" font-family="'Fraunces', Georgia, serif" font-size="40" font-weight="900" fill="#111" letter-spacing="-1.5">Closet</text>
-  <text x="232" y="49" font-family="'Fraunces', Georgia, serif" font-size="36" font-weight="400" fill="#8ecfb5" letter-spacing="0">⟡</text>
-  <text x="262" y="49" font-family="'Fraunces', Georgia, serif" font-size="40" font-weight="900" fill="#111" letter-spacing="-1.5">Compass</text>
+  <!-- ── Text: Closet ──────────────────────────────────────────────────── -->
+  <text x="78" y="48" font-family="'Fraunces', Georgia, serif" font-weight="900" font-size="42" fill="#1a1a1a" letter-spacing="-1.5">Closet</text>
+
+  <!-- Accent diamond ⟡ -->
+  <g transform="translate(226,42)">
+    <rect x="-3.5" y="-3.5" width="7" height="7" rx="1.2" transform="rotate(45)" fill="none" stroke="#b98135" stroke-width="1.1" opacity=".7"/>
+    <circle r="1.3" fill="#b98135" opacity=".6"/>
+  </g>
+
+  <!-- ── Text: Compass ─────────────────────────────────────────────────── -->
+  <text x="244" y="48" font-family="'Fraunces', Georgia, serif" font-weight="900" font-size="42" fill="#1a1a1a" letter-spacing="-1.5">Compass</text>
 </svg>

@@ -1,41 +1,86 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 72" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 80" fill="none">
   <defs>
-    <linearGradient id="needle" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="needle-grad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#f0e6d0"/>
-      <stop offset="100%" stop-color="#d4c4a0"/>
+      <stop offset="100%" stop-color="#c4a878"/>
     </linearGradient>
+    <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3a6b4c"/>
+      <stop offset="100%" stop-color="#2d5a3d"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
   </defs>
 
-  <!-- Compass dial — outline only, no fill -->
-  <g transform="translate(36,36)">
-    <circle r="30" stroke="#1a1a1a" stroke-width="1.5" fill="none"/>
-    <circle r="27" stroke="#1a1a1a" stroke-width=".5" fill="none" opacity=".2"/>
-    <!-- Ticks -->
-    <g stroke="#1a1a1a" stroke-width="1" stroke-linecap="round" opacity=".35">
-      <line x1="0" y1="-29" x2="0" y2="-24"/>
-      <line x1="0" y1="24" x2="0" y2="29"/>
-      <line x1="-29" y1="0" x2="-24" y2="0"/>
-      <line x1="24" y1="0" x2="29" y2="0"/>
+  <!-- ── Compass Icon ──────────────────────────────────────────────────── -->
+  <g transform="translate(40,40)">
+    <!-- Outer ring with subtle gradient -->
+    <circle r="32" fill="url(#ring-grad)" stroke="#1e3f2b" stroke-width="1"/>
+    <!-- Inner ring -->
+    <circle r="28" fill="#2d5a3d" stroke="#4a7d5e" stroke-width=".5" opacity=".6"/>
+    <!-- Inner face -->
+    <circle r="24" fill="#253d30"/>
+
+    <!-- Degree ticks — major -->
+    <g stroke="#6b9b7a" stroke-width="1.2" stroke-linecap="round" opacity=".5">
+      <line x1="0" y1="-26" x2="0" y2="-21"/>
+      <line x1="0" y1="21" x2="0" y2="26"/>
+      <line x1="-26" y1="0" x2="-21" y2="0"/>
+      <line x1="21" y1="0" x2="26" y2="0"/>
     </g>
-    <!-- Compass needle -->
+    <!-- Minor ticks -->
+    <g stroke="#6b9b7a" stroke-width=".6" stroke-linecap="round" opacity=".3">
+      <line x1="0" y1="-26" x2="0" y2="-23" transform="rotate(30 0 0)"/>
+      <line x1="0" y1="-26" x2="0" y2="-23" transform="rotate(60 0 0)"/>
+      <line x1="0" y1="-26" x2="0" y2="-23" transform="rotate(120 0 0)"/>
+      <line x1="0" y1="-26" x2="0" y2="-23" transform="rotate(150 0 0)"/>
+      <line x1="0" y1="-26" x2="0" y2="-23" transform="rotate(210 0 0)"/>
+      <line x1="0" y1="-26" x2="0" y2="-23" transform="rotate(240 0 0)"/>
+      <line x1="0" y1="-26" x2="0" y2="-23" transform="rotate(300 0 0)"/>
+      <line x1="0" y1="-26" x2="0" y2="-23" transform="rotate(330 0 0)"/>
+    </g>
+
+    <!-- Cardinal letters -->
+    <text x="0" y="-17" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="5.5" font-weight="700" fill="#8bbf9e" opacity=".8">N</text>
+    <text x="18" y="2.5" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="4.5" font-weight="500" fill="#6b9b7a" opacity=".5">E</text>
+    <text x="0" y="21" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="4.5" font-weight="500" fill="#6b9b7a" opacity=".5">S</text>
+    <text x="-18" y="2.5" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="4.5" font-weight="500" fill="#6b9b7a" opacity=".5">W</text>
+
+    <!-- Compass needle — sleek, pointing NE -->
     <g transform="rotate(-35)">
-      <polygon points="0,-22 2,-3 0,0 -2,-3" fill="url(#needle)" stroke="#b8a070" stroke-width=".3"/>
-      <polygon points="0,22 2,3 0,0 -2,3" fill="#1a1a1a" opacity=".15"/>
-      <circle r="3" fill="#fff" stroke="#1a1a1a" stroke-width="1"/>
-      <circle r="1" fill="#1a1a1a"/>
+      <!-- North (warm beige) -->
+      <polygon points="0,-20 2.2,-3 0,1 -2.2,-3" fill="url(#needle-grad)" stroke="#b8a070" stroke-width=".4"/>
+      <!-- South (dark) -->
+      <polygon points="0,20 2.2,3 0,1 -2.2,3" fill="#1a2e24" stroke="#1e3f2b" stroke-width=".3"/>
+      <!-- Center hub -->
+      <circle r="3.5" fill="#2d5a3d" stroke="#6b9b7a" stroke-width=".8"/>
+      <circle r="1.5" fill="#8bbf9e"/>
+      <circle r=".6" fill="#2d5a3d"/>
     </g>
-    <!-- Hanger hook at top -->
-    <g transform="translate(0,-28)" stroke="#b98135" stroke-width="2" fill="none" stroke-linecap="round">
-      <path d="M0 2 C0 -3, 5.5 -5, 5.5 -1 C5.5 3, 1 4, 0 2"/>
+
+    <!-- Hanger — integrated into compass, subtle gold -->
+    <g transform="translate(0,-28)" stroke="#b98135" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".85">
+      <path d="M0 1 C0 -2.5, 4.5 -4, 4.5 -1 C4.5 2, 1 3, 0 1"/>
     </g>
+
+    <!-- Inner glow ring -->
+    <circle r="14" fill="none" stroke="#6b9b7a" stroke-width=".3" opacity=".1"/>
   </g>
 
-  <!-- Text: Closet -->
-  <text x="78" y="48" font-family="'Fraunces', Georgia, serif" font-weight="900" font-size="42" fill="#1a1a1a" letter-spacing="-1.5">Closet</text>
+  <!-- ── Text: Closet ──────────────────────────────────────────────────── -->
+  <text x="86" y="48" font-family="'Fraunces', Georgia, serif" font-weight="900" font-size="44" fill="#1a1a1a" letter-spacing="-1.8">Closet</text>
 
-  <!-- Accent dot -->
-  <circle cx="226" cy="42" r="3.5" fill="#b98135" opacity=".7"/>
+  <!-- Accent diamond -->
+  <g transform="translate(234,42)">
+    <rect x="-4" y="-4" width="8" height="8" rx="1.5" transform="rotate(45)" fill="none" stroke="#b98135" stroke-width="1.2" opacity=".7"/>
+    <circle r="1.5" fill="#b98135" opacity=".6"/>
+  </g>
 
-  <!-- Text: Compass -->
-  <text x="240" y="48" font-family="'Fraunces', Georgia, serif" font-weight="900" font-size="42" fill="#1a1a1a" letter-spacing="-1.5">Compass</text>
+  <!-- ── Text: Compass ─────────────────────────────────────────────────── -->
+  <text x="256" y="48" font-family="'Fraunces', Georgia, serif" font-weight="900" font-size="44" fill="#1a1a1a" letter-spacing="-1.8">Compass</text>
+
+  <!-- Tagline -->
+  <text x="86" y="68" font-family="'DM Sans', sans-serif" font-weight="400" font-size="11" fill="#666" letter-spacing="2.5" text-transform="uppercase">YOUR CLOSET, WEATHER-MATCHED</text>
 </svg>
