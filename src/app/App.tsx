@@ -273,7 +273,7 @@ export default function App() {
               <div style={{ display: tab === 'closet' ? 'block' : 'none' }}><WardrobeManager wardrobe={wardrobe} setWardrobe={setWardrobe} config={config} setConfig={setConfig} toast={toast} skinTone={skinTone} onOpenSkinTone={() => setShowSkinModal(true)} profile={activeProfile} onCreateProfile={() => setShowCreateProfile(true)} /></div>
               <div style={{ display: tab === 'forecast' ? 'block' : 'none' }}><WeatherDashboard weather={weather} setWeather={setWeather} onPickDestination={pickDestination} /></div>
               <div style={{ display: tab === 'trip' ? 'block' : 'none' }}><TripPlanner wardrobe={wardrobe} destination={destination} destCoords={destCoords} skinTone={skinTone} profile={activeProfile} toast={toast} goToCloset={() => switchTab('closet')} /></div>
-              <div style={{ display: tab === 'dining' ? 'block' : 'none' }}><RestaurantSearch wardrobe={wardrobe} weather={Object.values(weather)[0] ? { temp: Object.values(weather)[0].temp, feelsLike: Object.values(weather)[0].temp, code: Object.values(weather)[0].code, precipProb: 0, windSpeed: 0, humidity: 0, uv: 0 } : null} skinTone={skinTone} profile={activeProfile} toast={toast} /></div>
+              <div style={{ display: tab === 'dining' ? 'block' : 'none' }}><RestaurantSearch wardrobe={wardrobe} weather={Object.values(weather)[0] ? { temp: Object.values(weather)[0].temp, feelsLike: Object.values(weather)[0].temp, code: Object.values(weather)[0].code, precipProb: 0, windSpeed: 0, humidity: 0, uv: 0 } : null} skinTone={skinTone} profile={activeProfile} config={config} toast={toast} /></div>
             </>
           )}
         </main>

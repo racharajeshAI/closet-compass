@@ -1123,3 +1123,18 @@ footer .di{color:#8ecfb5}
   border-radius: 50%;
   border: 1.5px solid var(--line, #e5e5e5);
 }
+
+/* ── Link Button ────────────────────────────────────────────────────────── */
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--accent, hsl(187,74%,32%));
+  cursor: pointer;
+  font-size: inherit;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.link-btn:hover {
+  opacity: 0.8;
+}
