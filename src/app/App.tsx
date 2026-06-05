@@ -8,9 +8,10 @@ import { loadProfiles, saveProfiles, loadActiveProfileId, saveActiveProfileId, g
 import WardrobeManager from '../features/wardrobe/components/WardrobeManager';
 import WeatherDashboard from '../features/weather/components/WeatherDashboard';
 import TripPlanner from '../features/trips/components/TripPlanner';
+import RestaurantSearch from '../features/restaurants/components/RestaurantSearch';
 import SkinToneModal from '../features/wardrobe/components/SkinToneModal';
 
-type Tab = 'closet' | 'forecast' | 'trip';
+type Tab = 'closet' | 'forecast' | 'trip' | 'dining';
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('closet');
@@ -203,7 +204,7 @@ export default function App() {
           </div>
         </header>
         <nav aria-label="Sections">
-          {([['closet', '01', 'The Closet', wardrobe.length], ['forecast', '02', 'The Forecast', 0], ['trip', '03', 'The Trip', 0]] as const).map(([id, num, label, count]) => (
+          {([['closet', '01', 'The Closet', wardrobe.length], ['forecast', '02', 'The Forecast', 0], ['trip', '03', 'The Trip', 0], ['dining', '04', 'Dining', 0]] as const).map(([id, num, label, count]) => (
             <button key={id} className={'tab' + (tab === id ? ' active' : '')} aria-current={tab === id ? 'page' : undefined} onClick={() => switchTab(id)}>
               <span className="tnum">{num}</span> {label}{id === 'closet' && count > 0 && <span style={{ fontSize: 11, opacity: .6, marginLeft: 2 }}>({count})</span>}
             </button>
@@ -272,6 +273,7 @@ export default function App() {
               <div style={{ display: tab === 'closet' ? 'block' : 'none' }}><WardrobeManager wardrobe={wardrobe} setWardrobe={setWardrobe} config={config} setConfig={setConfig} toast={toast} skinTone={skinTone} onOpenSkinTone={() => setShowSkinModal(true)} profile={activeProfile} onCreateProfile={() => setShowCreateProfile(true)} /></div>
               <div style={{ display: tab === 'forecast' ? 'block' : 'none' }}><WeatherDashboard weather={weather} setWeather={setWeather} onPickDestination={pickDestination} /></div>
               <div style={{ display: tab === 'trip' ? 'block' : 'none' }}><TripPlanner wardrobe={wardrobe} destination={destination} destCoords={destCoords} skinTone={skinTone} profile={activeProfile} toast={toast} goToCloset={() => switchTab('closet')} /></div>
+              <div style={{ display: tab === 'dining' ? 'block' : 'none' }}><RestaurantSearch wardrobe={wardrobe} weather={Object.values(weather)[0] ? { temp: Object.values(weather)[0].temp, feelsLike: Object.values(weather)[0].temp, code: Object.values(weather)[0].code, precipProb: 0, windSpeed: 0, humidity: 0, uv: 0 } : null} skinTone={skinTone} profile={activeProfile} toast={toast} /></div>
             </>
           )}
         </main>

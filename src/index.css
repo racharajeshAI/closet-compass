@@ -910,3 +910,216 @@ footer .di{color:#8ecfb5}
   .wrap{max-width:100%;padding:0}
   .item,.ses,.wcard,.panel{break-inside:avoid}
 }
+
+/* ── Restaurant Search ──────────────────────────────────────────────────── */
+.restaurant-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: var(--card, #fff);
+  border: 1px solid var(--line, #e5e5e5);
+  border-radius: 12px;
+  margin-top: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+  box-shadow: 0 12px 40px rgba(0,0,0,.12);
+}
+
+.restaurant-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background .15s;
+}
+
+.restaurant-option:hover {
+  background: var(--bg2, #f5f5f5);
+}
+
+.restaurant-emoji {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.restaurant-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.restaurant-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--fg, #1a1a2e);
+}
+
+.restaurant-vibe {
+  font-size: 12px;
+  color: var(--fg2, #666);
+  text-transform: capitalize;
+}
+
+.restaurant-selected {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--bg2, #f5f5f5);
+  border-radius: 12px;
+}
+
+.restaurant-selected-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.restaurant-selected-emoji {
+  font-size: 32px;
+}
+
+.restaurant-selected-name {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--fg, #1a1a2e);
+}
+
+.restaurant-selected-vibe {
+  font-size: 13px;
+  color: var(--fg2, #666);
+  text-transform: capitalize;
+}
+
+.restaurant-dress-hint {
+  font-size: 14px;
+  color: var(--fg, #1a1a2e);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.outfit-result {
+  padding: 18px;
+  background: var(--card, #fff);
+  border: 1px solid var(--line, #e5e5e5);
+  border-radius: 16px;
+}
+
+.outfit-result-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.outfit-result-emoji {
+  font-size: 28px;
+}
+
+.outfit-result-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--fg, #1a1a2e);
+}
+
+.outfit-result-occasion {
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--fg2, #666);
+}
+
+.outfit-result-weather {
+  font-size: 13px;
+  color: var(--fg2, #666);
+  margin-top: 2px;
+}
+
+.outfit-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.outfit-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.outfit-item img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--line, #e5e5e5);
+}
+
+.outfit-item-info {
+  text-align: center;
+}
+
+.outfit-item-name {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg, #1a1a2e);
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outfit-item-type {
+  display: block;
+  font-size: 11px;
+  color: var(--fg2, #666);
+  text-transform: capitalize;
+}
+
+.outfit-why {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--fg, #1a1a2e);
+  margin-bottom: 10px;
+}
+
+.outfit-why b {
+  color: var(--accent, hsl(187,74%,32%));
+}
+
+.outfit-suggestion {
+  font-size: 13px;
+  color: var(--fg2, #666);
+  padding: 10px 12px;
+  background: var(--bg2, #f5f5f5);
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.outfit-palette {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.outfit-palette-label {
+  font-size: 12px;
+  color: var(--fg2, #666);
+  margin-right: 4px;
+}
+
+.outfit-palette-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line, #e5e5e5);
+}
