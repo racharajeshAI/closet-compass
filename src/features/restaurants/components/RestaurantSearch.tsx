@@ -93,27 +93,34 @@ export default function RestaurantSearch({ wardrobe, weather, skinTone, config, 
       setSearchingRestaurants(true);
       try {
         const { lat, lon } = cityCoords;
-        // Nominatim search for restaurants near city
-        const bbox = `${lon - 0.2},${lat - 0.2},${lon + 0.2},${lat + 0.2}`;
-        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q + ' restaurant ' + city.split(',')[0])}&viewbox=${bbox}&bounded=1&limit=6&addressdetails=1`;
+        const cityName = city.split(',')[0].trim();
+        // Search for restaurants in the city
+        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent('restaurant ' + cityName)}&limit=20&addressdetails=1`;
         const res = await fetch(url, {
           headers: { 'Accept': 'application/json', 'User-Agent': 'ClosetCompass/1.0' },
         });
         const data = await res.json();
+        
+        // Filter to only restaurants and match typed text
+        const query = q.toLowerCase();
         const results = (data || [])
-          .filter((el: any) => el.type === 'restaurant' || el.type === 'amenity' || el.class === 'amenity' || el.display_name?.toLowerCase().includes('restaurant'))
+          .filter((el: any) => {
+            const name = (el.name || '').toLowerCase();
+            const isRestaurant = el.type === 'restaurant' || el.class === 'amenity';
+            return isRestaurant && name.includes(query);
+          })
           .map((el: any) => ({
             id: el.place_id || Math.random(),
-            name: el.display_name?.split(',').slice(0, 2).join(',').trim() || q,
+            name: el.name || q,
             cuisine: el.type || 'restaurant',
             lat: parseFloat(el.lat),
             lon: parseFloat(el.lon),
-            addr: '',
+            addr: el.display_name?.split(',').slice(1, 3).join(',').trim() || '',
           }));
 
-        // Always add the typed name as first option (in case OSM doesn't have it)
+        // Always add the typed name as first option
         const typedOption = { id: 'typed', name: q, cuisine: 'Restaurant', lat: lat, lon: lon, addr: '' };
-        const allResults = results.length > 0 ? results : [typedOption];
+        const allResults = results.length > 0 ? [typedOption, ...results] : [typedOption];
 
         setRestaurantSuggestions(allResults);
         setShowRestaurantDropdown(true);
